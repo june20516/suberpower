@@ -179,8 +179,9 @@ Subagent (general-purpose):
 
 **Placeholders:**
 - `[MODEL]` — REQUIRED: SKILL.md의 '모델 선택'에 따른 reviewer model
-- `[BRIEF_FILE]` — REQUIRED: task brief 파일 (`bash scripts/task-brief PLAN N`이
-  경로를 출력합니다. implementer가 작업한 것과 같은 파일)
+- `[BRIEF_FILE]` — REQUIRED: task brief 파일 (실행 중인 작업 트리에서 절대
+  경로로 실행한 `bash scripts/task-brief PLAN N`이 경로를 출력합니다.
+  implementer가 작업한 것과 같은 파일)
 - `[GLOBAL_CONSTRAINTS]` — plan의 Global Constraints 섹션 또는 spec에서 그대로
   복사한 구속 요구사항: 정확한 값, 형식, 명시된 컴포넌트 간 관계 (프로세스
   규칙은 제외 — 그것은 이미 이 템플릿에 있습니다)
@@ -188,7 +189,8 @@ Subagent (general-purpose):
 - `[BASE_SHA]` — 이 task 이전 commit
 - `[HEAD_SHA]` — 현재 commit
 - `[DIFF_FILE]` — REQUIRED: controller가 review package를 기록한 경로
-  (`bash scripts/review-package PLAN_FILE BASE HEAD`가 기록한 고유 경로를
+  (실행 중인 작업 트리에서 절대 경로로 실행한
+  `bash scripts/review-package PLAN_FILE BASE HEAD`가 기록한 고유 경로를
   출력합니다. package 내용은 controller의 context에 절대 들어가지 않습니다)
 
 **Reviewer 반환:** Spec Compliance 판정 (✅/❌/⚠️), Strengths, Issues

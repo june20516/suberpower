@@ -21,6 +21,10 @@ ledger가 당신의 기억이며, TDD가 task별 관문이고, 최종 reviewer�
 step은 실패를 지켜본 뒤 통과시킨 테스트로 증명하고, 당신 자신이
 잊어버려도 살아남는 기록을 남기세요.
 
+**절대 main에서 하지 마세요:** `main`이나 `master`에 있다면, 첫 행동은 이
+plan을 위한 브랜치를 만드는 것입니다(Setup 참조). your human partner가 명시적으로
+main을 요청하지 않았다면 이 plan의 어떤 commit도 main에 들어가지 않습니다.
+
 **진행 서술:** tool 호출 사이의 서술은 많아야 짧은 한 줄로 하세요 — 기록은
 ledger와 tool 결과가 담고 있습니다.
 
@@ -111,6 +115,15 @@ suberpower:using-git-worktrees로 새로 만들거나 기존 것을 확인합니
 your human partner의 명시적 동의 없이 main/master 브랜치에서 implementation을
 절대 시작하지 마세요.
 
+**첫 편집 전에 브랜치를 만드세요.** `git branch --show-current`를 실행하세요.
+`main`이나 `master`가 출력되면, 파일을 건드리기 전에 이 plan을 위한 브랜치를
+만들고(suberpower:using-git-worktrees로 worktree를 만들거나, 최소한
+`git switch -c <plan-file-basename>`) 모든 commit을 거기에 하세요. 이것은 멈출
+일이 아닙니다: 허락이 필요 없으니 그냥 하고 계속 진행하세요. your human partner가
+main에서 작업하라고 분명한 말로 했을 때만 main에 commit하세요. "plan을 실행해",
+"구현해", "진행해"는 작업을 하라는 요청이지, 그 작업을 main에 올려도 된다는 동의가
+아닙니다. 최종 메시지에 브랜치 이름을 적으세요.
+
 대화 기억은 compaction을 넘어 살아남지 못합니다. 자기 위치를 잃은 inline
 실행자는 commit이 이미 있는 task를 다시 구현합니다 — controller가 그 task를
 다시 dispatch하는 것과 같은 실패이며, 그 비용을 당신 자신의 context로 치릅니다.
@@ -121,9 +134,9 @@ your human partner의 명시적 동의 없이 main/master 브랜치에서 implem
 같은 디렉터리, 같은 형식 — 그래서 plan 실행 도중에 실행 방식을 바꿔도 새
 실행자가 같은 ledger에서 재개합니다.
 
-- plan마다 작업 공간이 하나씩 있습니다: skill을 시작할 때
-  `../subagent-driven-development/scripts/sdd-workspace PLAN_FILE`을 실행하세요
-  — git이 무시하는 plan 전용 디렉터리
+- plan마다 작업 공간이 하나씩 있습니다: skill을 시작할 때, 실행 중인 작업
+  트리에서 `bash ../subagent-driven-development/scripts/sdd-workspace PLAN_FILE`을
+  절대 경로로 실행하세요 — git이 무시하는 plan 전용 디렉터리
   (`<repo-root>/.suberpowers/sdd/<plan-basename>/`)를 출력하며, 여기에 **이**
   plan의 모든 산출물(ledger, brief, review package)이 들어갑니다. 다른 plan의
   디렉터리는 절대 읽거나 쓰지 마세요.
@@ -137,7 +150,8 @@ your human partner의 명시적 동의 없이 main/master 브랜치에서 implem
 - ledger를 만들 때 첫 줄에 그 정체를 적으세요:
   `# SDD ledger — plan: <plan 파일 경로>`.
 - `git clean -fdx`는 작업 공간을 지웁니다(git이 무시하는 임시 공간이기
-  때문입니다). 그렇게 되면 `git log`로 복구하세요.
+  때문입니다). 그렇게 되면 완료된 task는 `git log`로 복구하세요. 결정(Ruling)과
+  연기된 Minor는 git에 없으므로 사라집니다.
 
 plan을 한 번 읽고, 맥락과 Global Constraints를 기록한 뒤, task마다 todo를
 만드세요. plan이 Spec을 명시한다면 그것도 읽으세요: spec은 plan이 근거로 삼는
@@ -166,7 +180,8 @@ spec을 구속력 있는 기준으로 삼아 결정하고, 그 행 옆에 결정
 
 ### 1. Take the task
 
-- 이 skill의 `scripts/task-start PLAN_FILE N`을 실행하세요. brief 경로와
+- 실행 중인 작업 트리에서 이 skill의 `bash scripts/task-start PLAN_FILE N`을
+  절대 경로로 실행하세요. brief 경로와
   BASE(task의 review 범위를 자르는 기준 commit)를 한 번의 호출로 출력합니다.
   준비 단계에서 기억하는 task를 포함해 모든 task의 brief를 읽으세요: 당신이
   기억하는 것은 요약이고, brief에는 정확한 값, signature, test case가 있습니다.
@@ -207,8 +222,8 @@ task의 ledger 줄을 쓰기 전에, 다음이 모두 참이어야 하며 그 �
 
 - brief가 명시한 모든 테스트가 존재하고, 이 task에서 실행되었으며, 당신이 그
   출력을 읽었습니다.
-- task의 마지막 테스트 실행이 통과했습니다 — `task-done`이 그 실행이며, 명령과
-  결과를 ledger 줄에 적습니다.
+- task의 마지막 테스트 실행이 통과했습니다 — `task-done`이 그 실행이며, 명령,
+  종료 상태, 요약 줄, 로그 파일 이름을 ledger 줄에 적습니다.
 - brief의 모든 `Expected:` 줄을 실제 출력과 비교했습니다.
 - brief에서 벗어난 모든 것에 ledger의 `Ruling:` 줄이 있습니다.
 
@@ -217,21 +232,30 @@ task의 ledger 줄을 쓰기 전에, 다음이 모두 참이어야 하며 그 �
 
 ### 4. Complete the task
 
-brief가 task 전체에 대해 명시한 테스트 명령으로 이 skill의
-`scripts/task-done PLAN_FILE N BASE -- <test command>`를 실행하세요. 이 스크립트가
+brief가 task 전체에 대해 명시한 테스트 명령으로, 실행 중인 작업 트리에서 이
+skill의 `bash scripts/task-done PLAN_FILE N BASE -- <test command>`를 절대 경로로
+실행하세요. 이 스크립트가
 테스트를 실행하고, 전체 출력을 작업 공간에 보관하고, 끝부분을 출력하며 — 통과했을 때만
 — ledger에 완료 줄을 덧붙입니다:
 
-`Task <N>: complete (commits <base7>..<head7>, tests: <command> → <result>)`
+`Task <N>: complete (commits <base7>..<head7>, tests: <command> → exit 0 — <last line> (log: task-<N>-tests.log))`
 
 실패한 실행은 아무것도 기록하지 않습니다. 그 task는 완료가 아닙니다. 기록되면
 todo를 완료로 표시하고 다음 task를 맡으세요.
 
 ## Final Review
 
-`../subagent-driven-development/scripts/review-package PLAN_FILE MERGE_BASE HEAD`를
-실행하고(MERGE_BASE = 브랜치가 시작된 commit, 예: `git merge-base main HEAD`)
-출력된 파일을 보고 review하세요.
+review package를 만들기 전에, plan의 마무리 섹션을 끝내세요. 마지막 task의
+brief는 그 task 뒤에 오는 첫 plan 수준 heading에서 끝나므로(`task-brief`가 그
+heading을 알려 줍니다), 그 지점부터는 어떤 brief에도 들어 있지 않습니다. 그
+섹션들을 읽고 거기에 적힌 모든 점검을 실행해 각 `Expected:` 줄과 비교하세요.
+실패가 있으면 package를 만들기 전에 실패한 step과 같은 방식으로 고치세요. plan
+작성에 관한 메모(self-review, execution handoff)는 실행할 단계가 아닙니다.
+
+실행 중인 작업 트리에서
+`bash ../subagent-driven-development/scripts/review-package PLAN_FILE MERGE_BASE HEAD`를
+절대 경로로 실행하고(MERGE_BASE = 브랜치가 시작된 commit, 예:
+`git merge-base main HEAD`) 출력된 파일을 보고 review하세요.
 
 **subagent tool이 있을 때:** 사용 가능한 가장 강력한 모델로 reviewer를
 dispatch하세요 — 브랜치 전체에 대한 review는 판단 task입니다.
@@ -301,6 +325,7 @@ suberpower:finishing-a-development-branch를 사용하세요.
 
 | 핑계 | 현실 |
 |--------|---------|
+| "구현하라고 했고 repo가 main에 있으니 main이면 된다" | 요청은 작업을 하라는 것이지, 어디에 두라는 것이 아닙니다. 먼저 브랜치를 만드세요. merge는 your human partner가 준비됐을 때 합니다. |
 | "Task N이 뭐라고 하는지 기억한다" | 당신이 기억하는 것은 요약입니다. brief에는 정확한 값이 있습니다. 읽으세요. |
 | "plan의 코드가 맞으니 테스트 실패를 지켜보는 건 건너뛰자" | 실패하는 것을 한 번도 보지 못한 테스트는 아무것도 증명하지 못합니다. step 하나일 뿐입니다. 실행하세요. |
 | "step마다 돌리지 말고 마지막에 전체 suite를 돌리겠다" | step별 실행이 어느 step이 깨뜨렸는지 알아내는 방법입니다. task 끝의 실행은 계약이지, 대체물이 아닙니다. |
@@ -314,54 +339,3 @@ suberpower:finishing-a-development-branch를 사용하세요.
 | "수정이 뻔하니 실패하는 테스트를 먼저 쓸 필요가 없다" | 실패하는 테스트만이 지적 사항이 실제였고 이제 사라졌다는 유일한 증거입니다. 그것 없이는 diff와 희망뿐입니다. |
 | "들어간 김에 Minor도 고치겠다" | 당신이 고치는 Minor 하나하나가 your human partner가 요청하지 않은 테스트, 수정, suite 실행입니다. ledger에 기록하세요. 결정은 your human partner가 합니다. |
 
-## Example Workflow
-
-```
-You: 이 plan을 inline으로 구현하기 위해 executing-plans skill을 사용합니다.
-
-[준비: worktree 확인됨]
-[plan을 한 번 읽음: docs/suberpowers/plans/feature-plan.md; spec 읽음]
-[작업 공간 확인: sdd-workspace docs/suberpowers/plans/feature-plan.md — 안에 ledger 없음, 새로 시작]
-[사전 점검: 공유 인터페이스 행 2개, 자기 일관성 행 4개, 깨끗함; ledger에 기록]
-[모든 task로 todo 생성]
-
-Task 1: Hook 설치 스크립트
-
-[task-start plan 1 → brief 읽음; BASE a1b2c3d]
-[Step 1: 실패하는 테스트 작성 — 작성함]
-[Step 2: 실행 — FAIL: install_hook not defined. Expected와 일치.]
-[Step 3: 구현 — 작성함]
-[Step 4: 실행 — PASS 1/1. Expected와 일치.]
-[Step 5: commit — d4e5f6a]
-[계약: 테스트 실행함, 출력 읽음, 이탈 없음]
-[task-done plan 1 a1b2c3d -- npm test -- hooks → ledger: Task 1: complete (commits a1b2c3d..d4e5f6a, tests: npm test -- hooks → 1/1 pass)]
-
-Task 2: 복구 모드
-
-[task-start plan 2 → brief 읽음; BASE d4e5f6a]
-[Step 2: 실패하는 테스트 실행 — FAIL, 그런데 import 오류: Task 1은
- installHook을 export했는데 brief는 install_hook을 소비함]
-[결정: brief의 소비 측 이름은 Task 1의 Produces 블록과 어긋나는 오타;
- installHook 사용 — Ledger: Task 2: Ruling: install_hook → installHook — Task 1 Produces와 일치 — 틀렸을 때 비용: 이름 변경 한 번]
-[Steps 2-5 계획대로; commit b7c8d9e]
-[task-done plan 2 d4e5f6a -- npm test -- recovery → ledger: Task 2: complete (commits d4e5f6a..b7c8d9e, tests: npm test -- recovery → 8/8 pass)]
-
-...
-
-[모든 task 완료 후: review-package plan MERGE_BASE HEAD; 가장 강력한 모델로 code-reviewer dispatch]
-Reviewer: Important 지적 사항 하나 — 진행 상황 보고 간격이 하드코딩됨. Minor 둘.
-[등급 재평가: Important 유지; Minor는 연기로 ledger에 기록]
-[수정 패스: test_progress_interval_configurable RED → PROGRESS_INTERVAL 추출 → GREEN; suite 12/12; commit]
-[Ledger: Final: fixed 하드코딩된 간격 — test_progress_interval_configurable RED→GREEN, suite 12/12]
-
-Rulings I made(내가 내린 결정):
-- Task 2: install_hook → installHook (brief 오타; 틀렸을 때 비용: 이름 변경 한 번)
-
-Deferred minors(연기된 Minor):
-- README에 사용 예시가 없음
-- recovery.js의 verify/repair를 두 파일로 나눌 수 있음
-
-[이 plan의 작업 공간 삭제 — 이제 기록은 git에 있음]
-
-suberpower:finishing-a-development-branch를 사용합니다.
-```

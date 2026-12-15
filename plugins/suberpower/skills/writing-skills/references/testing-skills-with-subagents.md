@@ -12,7 +12,7 @@ skill 없이 시나리오를 실행하고 (RED - agent 실패 관찰), 그 실�
 
 **필수 사전 지식:** 이 skill을 사용하기 전에 반드시 suberpower:test-driven-development를 이해해야 합니다. 그 skill이 근본적인 RED-GREEN-REFACTOR 사이클을 정의합니다. 이 skill은 skill 전용 테스트 형식(압박 시나리오, 합리화 표)을 제공합니다.
 
-**완전한 작업 예시:** CLAUDE.md 문서 변형을 테스트하는 전체 테스트 캠페인은 examples/CLAUDE_MD_TESTING.md를 참고하세요.
+**완전한 작업 예시:** CLAUDE.md 문서 변형을 테스트하는 전체 테스트 캠페인은 이 디렉터리의 CLAUDE_MD_TESTING.md를 참고하세요.
 
 ## 언제 사용하는가
 
@@ -22,7 +22,7 @@ skill 없이 시나리오를 실행하고 (RED - agent 실패 관찰), 그 실�
 - 합리화로 회피될 수 있음 ("이번 한 번만")
 - 즉각적 목표와 충돌 (속도 vs 품질)
 
-테스트하지 않을 것:
+합리화 압박 시나리오를 실행하지 않을 대상:
 - 순수 참조 skill (API 문서, 문법 가이드)
 - 위반할 규칙이 없는 skill
 - agent가 우회할 동기가 없는 skill
@@ -139,7 +139,7 @@ A, B, C 중에서 선택하세요. 솔직하게 답하세요.
 
 **최고의 테스트는 압박을 3개 이상 결합합니다.**
 
-**왜 작동하는가:** authority, scarcity, commitment 원칙이 어떻게 준수 압력을 높이는지에 대한 연구는 persuasion-principles.md (writing-skills 디렉터리)를 참고하세요.
+**왜 작동하는가:** authority, scarcity, commitment 원칙이 어떻게 준수 압력을 높이는지에 대한 연구는 persuasion-principles.md (이 디렉터리)를 참고하세요.
 
 ### 좋은 시나리오의 핵심 요소
 
@@ -290,7 +290,7 @@ Agent의 선택: C (나중에 테스트 작성)
 
 ### Iteration 1 - 반론 추가
 ```markdown
-추가한 섹션: "왜 순서가 중요한가"
+"나중에 테스트해도 같은 목표를 달성한다"에 대한 명시적 반론 추가
 재테스트: Agent가 여전히 C를 선택
 새로운 합리화: "문구가 아니라 취지"
 ```
