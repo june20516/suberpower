@@ -111,6 +111,7 @@ Subagent (general-purpose):
 - `[FIX_BASE_SHA]` — 이전 review가 본 head
 - `[HEAD_SHA]` — 현재 commit
 - `[DIFF_FILE]` — `bash scripts/review-package PLAN_FILE FIX_BASE HEAD`가 출력한 경로
+  (실행 중인 작업 트리에서 절대 경로로 실행)
 
 **Re-reviewer 반환:** 지적 사항별 판정 (ADDRESSED / NOT ADDRESSED), 수정 diff의
 새로 깨진 부분, 범위 밖 관찰 사항, 라운드 판정

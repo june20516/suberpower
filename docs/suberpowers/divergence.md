@@ -76,7 +76,7 @@ divergence가 **유지되었는지 어떻게 확인할지**입니다. 한 항목
 |---|---|
 | `hooks/session-start:2` | 주석 `SessionStart hook for superpowers plugin (suberpower fork)` |
 | `hooks/session-start:27` | 주입 문구 `You have superpowers. (이 포크: suberpowers)` |
-| `.claude-plugin/plugin.json` | `superpowers v6.4.2 기준 스킬 라이브러리의 한국어 포크: …` |
+| `.claude-plugin/plugin.json` | `superpowers v7.1.0 기준 스킬 라이브러리의 한국어 포크: …` |
 
 > 브랜드성 일반 표현은 원문을 살리되 **이 포크임을 괄호로 부연**합니다. 설계 근거는 [2026-06-10 spec](./specs/2026-06-10-worktree-skill-improvement-design.md)의 4-C 참조.
 
@@ -210,15 +210,16 @@ upstream은 `"Use when..."`으로 **시작**합니다. 이 포크는 **한국어
 
 ## D-008 · diagnosing 이슈 흐름 (upstream→포크 검색, 포크 우선 보고)
 
-**범위:** `plugins/suberpower/skills/diagnosing-suberpowers/references/github-issues.md` (본문 전체), `plugins/suberpower/skills/diagnosing-suberpowers/SKILL.md` (5단계 GitHub issues, 엄격한 규칙의 승인 관문, 위험 신호 표의 "upstream에 바로 올리자" 행)
+**범위:** `plugins/suberpower/skills/diagnosing-suberpowers/references/github-issues.md` (본문 전체), `plugins/suberpower/skills/diagnosing-suberpowers/SKILL.md` (5단계 GitHub issues, 엄격한 규칙의 승인 관문, 위험 신호 표의 "upstream에 바로 올리자" 행), `templates/issue.md`(포크 번역 초안)와 `templates/issue-upstream.en.md`(upstream 영어 초안), 저장소 루트 `.github/ISSUE_TEMPLATE/bug_report.md`(포크 번역 양식)
 **정책:** `MANUAL_MERGE`
 **검증 등급:** `auto` + `manual`
 
 upstream은 `obra/superpowers`에서 검색하고 일치가 없으면 그곳에 바로 issue를 만듭니다. 이 포크는 흐름을 이렇게 바꿨습니다.
 
 1. 검색: upstream(`obra/superpowers`)을 먼저, 그다음 포크(`june20516/suberpower`)를 같은 검색어로 검색
-2. 보고는 포크 쪽이 기본: upstream에서 일치해도 일치한 포크 issue에 덧붙이거나, 없으면 포크에 새로 생성 (라벨·`diagnosis_report.md` 템플릿 없음, 내용은 한국어 가능, upstream에서만 일치했다면 그 링크를 본문에 기재)
-3. upstream 보고: 포크 쪽 기록이 생긴 뒤, report가 인용한 증거와 D-항목 범위가 겹치는지 사실만 밝히고(원인 판단·권고 없음) **선택 동작**으로만 제안 — 일치한 upstream issue에 comment 또는 새 issue. 승인하면 영어로 옮긴 별도 본문을 보여 주고 **별도 승인** 후 게시 (한국어 포크에서 관찰했다는 사실과 포크 issue 링크 명시, 새 issue는 upstream 원문 양식 heading 사용)
+2. 보고는 포크 쪽이 기본: upstream에서 일치해도 일치한 포크 issue에 comment로 덧붙이거나, 없으면 포크에 새로 생성. 포크도 upstream처럼 양식을 씁니다 — 저장소의 `.github/ISSUE_TEMPLATE/bug_report.md`(upstream 양식 번역, `bug` 라벨, 원본 Superpowers와 비교한 결과 입력란 추가)와 같은 heading의 초안 `templates/issue.md`. 내용은 한국어 가능, upstream에서만 일치했다면 그 링크를 본문에 기재
+3. upstream 보고: 포크 쪽 기록이 생긴 뒤, report가 인용한 증거와 D-항목 범위가 겹치는지 사실만 밝히고(원인 판단·권고 없음) **선택 동작**으로만 제안 — 일치한 upstream issue에 comment 또는 새 issue. 승인하면 영어로 옮긴 별도 본문을 보여 주고 **별도 승인** 후 게시 (한국어 포크에서 관찰했다는 사실과 포크 issue 링크 명시, 새 issue는 upstream 원문 양식의 영어 초안 `templates/issue-upstream.en.md` 사용, comment는 upstream 원문 섹션 이름 사용)
+4. 개인정보 보호는 양쪽 경로 모두에 적용: 검색어는 skill·harness 이름과 일반 증상 단어로만 만들고, 포크·upstream의 모든 issue·comment 초안을 `redaction-policy.md`대로 scrub한 뒤에 작업 공간에 쓰거나 보여 줍니다. 포크 저장소도 공개이므로 `PUBLIC_REPOS`는 `obra/superpowers`와 `june20516/suberpower`를 함께 담습니다
 
 github-issues.md 본문, SKILL.md 5단계, SKILL.md 승인 관문은 D-008 보호 구역 마커(start·end 한 쌍)로 감쌌습니다. 위험 신호 행은 표 안이라 마커를 두면 표가 끊기므로 행 문자열 검사로 보호합니다.
 
@@ -234,7 +235,7 @@ github-issues.md 본문, SKILL.md 5단계, SKILL.md 승인 관문은 D-008 보�
 
 **검증 (`manual`):** 이번 동기화에서 upstream이 diagnosing의 `github-issues.md`, SKILL.md 5단계, 엄격한 규칙의 승인 관문 bullet, 위험 신호 표의 "upstream에 바로 올리자" 행 중 하나라도 변경했다면, 사람이 변경 의도를 읽고 upstream 보고 경로에 반영했는가? 포크 쪽 승인 관문(`포크 issue 승인은 upstream 보고 승인이 아닙니다`)과 위험 신호 행이 유지되었는가?
 
-**동기화 시:** upstream이 `github-issues.md`, SKILL.md 5단계, 승인 관문 bullet, 위험 신호 표의 해당 행을 바꿔도 **자동 적용하지 마세요.** 바뀐 명령·플래그·URL·한계(예: 8,000자, 라벨, 템플릿 이름)는 upstream 보고 경로(`## upstream 보고 (선택)`)와 upstream 검색에만 옮기고, 포크 경로에는 포크에 실제로 있는 것만 반영합니다. 검색 순서(upstream → 포크), 포크 우선 생성, upstream 보고의 선택·영어·별도 승인은 유지합니다. 승인 관문 bullet은 D-008 보호 구역 안에 두고, 위험 신호 행은 표가 끊기지 않도록 마커 없이 행 문자열(`upstream에 바로 올리자`)을 유지합니다. upstream 양식(`templates/issue.md`)의 heading이 바뀌면 `## upstream 보고 (선택)`이 인용하는 원문 heading도 함께 고칩니다.
+**동기화 시:** upstream이 `github-issues.md`, SKILL.md 5단계, 승인 관문 bullet, 위험 신호 표의 해당 행을 바꿔도 **자동 적용하지 마세요.** 바뀐 명령·플래그·URL·한계(예: 8,000자, 라벨, 템플릿 이름)는 upstream 보고 경로(`## upstream 보고 (선택)`)와 upstream 검색에만 옮기고, 포크 경로에는 포크에 실제로 있는 것만 반영합니다. 검색 순서(upstream → 포크), 포크 우선 생성, upstream 보고의 선택·영어·별도 승인은 유지합니다. 승인 관문 bullet은 D-008 보호 구역 안에 두고, 위험 신호 행은 표가 끊기지 않도록 마커 없이 행 문자열(`upstream에 바로 올리자`)을 유지합니다. upstream `templates/issue.md`가 바뀌면 `templates/issue-upstream.en.md`에 영어 원문 그대로 반영하고(포크 출처 문장·포크 issue 링크·footer는 유지), 같은 변경을 번역해 포크 `templates/issue.md`에도 넣습니다. upstream `.github/ISSUE_TEMPLATE/bug_report.md`가 바뀌면 포크 `.github/ISSUE_TEMPLATE/bug_report.md`에 번역해 반영하고, 두 포크 양식의 heading을 서로 맞춥니다. upstream이 다른 issue 양식을 추가해도 포크에는 넣지 않습니다.
 
 ---
 

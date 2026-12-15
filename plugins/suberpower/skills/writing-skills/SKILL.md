@@ -9,7 +9,7 @@ description: 새로운 skill을 만들거나, 기존 skill을 편집하거나, �
 
 **skill을 작성한다는 것은 프로세스 문서에 적용된 Test-Driven Development입니다.**
 
-**개인용 skill은 사용 중인 runtime의 skills 디렉터리에 위치합니다** (Claude Code는 `~/.claude/skills/`) — 다른 runtime의 경로는 [codex-tools.md](../using-suberpowers/references/codex-tools.md) 또는 [gemini-tools.md](../using-suberpowers/references/gemini-tools.md)를 참고하세요. Codex, Copilot CLI, Gemini CLI는 모두 `~/.agents/skills/`도 runtime 공통 별칭으로 인식합니다.
+**개인용 skill은 사용 중인 runtime의 skills 디렉터리에 위치합니다** (Claude Code는 `~/.claude/skills/`) — Gemini CLI의 경로는 [gemini-tools.md](../using-suberpowers/references/gemini-tools.md)를 참고하세요. Codex, Copilot CLI, Gemini CLI는 모두 `~/.agents/skills/`도 runtime 공통 별칭으로 인식합니다.
 
 테스트 케이스(subagent를 활용한 압박 시나리오)를 작성하고, 그것이 실패하는 모습(베이스라인 동작)을 관찰하고, skill(문서)을 작성하고, 테스트가 통과하는 모습(agent가 따름)을 관찰하고, 리팩터링(허점 차단)합니다.
 
@@ -17,7 +17,7 @@ description: 새로운 skill을 만들거나, 기존 skill을 편집하거나, �
 
 **필수 사전 지식:** 이 skill을 사용하기 전에 반드시 suberpower:test-driven-development를 이해해야 합니다. 그 skill이 근본적인 RED-GREEN-REFACTOR 사이클을 정의합니다. 이 skill은 TDD를 문서 작성에 적용합니다.
 
-**공식 가이드:** Anthropic의 공식 skill 작성 베스트 프랙티스는 anthropic-best-practices.md를 참고하세요. 이 문서는 이 skill의 TDD 중심 접근 방식을 보완하는 추가 패턴과 가이드라인을 제공합니다.
+**공식 가이드:** Anthropic의 공식 skill 작성 베스트 프랙티스는 references/anthropic-best-practices.md를 참고하세요. 이 문서는 이 skill의 TDD 중심 접근 방식을 보완하는 추가 패턴과 가이드라인을 제공합니다.
 
 ## skill이란 무엇인가?
 
@@ -90,236 +90,15 @@ skills/
 - 코드 패턴 (50줄 미만)
 - 그 외 모든 것
 
-## SKILL.md 구조
+## SKILL.md 작성
 
-**Frontmatter (YAML):**
-- 필수 필드 두 개: `name`과 `description` (모든 지원 필드는 [agentskills.io/specification](https://agentskills.io/specification) 참고)
-- 전체 길이 최대 1024자
-- `name`: 영문자, 숫자, 하이픈만 사용 (괄호, 특수문자 금지)
-- `description`: 3인칭으로, **언제** 사용하는지만 설명 (무엇을 하는지가 아님)
-  - "...할 때 사용합니다"로 끝맺어 트리거 조건에 집중
-  - 구체적 증상, 상황, 맥락 포함
-  - **skill의 프로세스나 워크플로우를 절대 요약하지 말 것** (이유는 SDO 섹션 참고)
-  - 가능하면 500자 이내로 유지
+skill의 `description`은 언제 사용하는지만 말합니다: 트리거 조건과 증상이며, "...할 때 사용합니다"로 끝맺습니다. skill의 워크플로우를 절대 요약하지 않습니다. 워크플로우 요약을 읽은 agent는 skill을 읽는 대신 그 요약을 따르기 때문입니다.
 
-```markdown
----
-name: Skill-Name-With-Hyphens
-description: [구체적인 트리거 조건과 증상]일 때 사용합니다
----
+skill의 frontmatter, name, description을 작성하거나 바꿀 때, 또는 크기를 줄여야 할 때는 [references/discovery.md](references/discovery.md)를 읽으세요: SKILL.md 템플릿, description과 키워드 지침, 네이밍, 토큰 예산, 다른 skill 상호 참조를 다룹니다.
 
-# Skill Name
+## Flowchart
 
-## Overview
-이게 무엇인가? 핵심 원칙을 1~2문장으로.
-
-## When to Use
-[결정이 자명하지 않을 때 작은 인라인 flowchart]
-
-증상과 사용 사례 불릿 목록
-사용하지 말아야 할 때
-
-## Core Pattern (technique/pattern 용)
-Before/after 코드 비교
-
-## Quick Reference
-일반 작업을 빠르게 훑기 위한 표나 불릿
-
-## Implementation
-단순한 패턴은 인라인 코드
-분량이 큰 참조나 재사용 가능한 도구는 파일 링크
-
-## Common Mistakes
-무엇이 잘못되는지 + 해결법
-
-## Real-World Impact (선택)
-구체적 결과
-```
-
-
-## Skill Discovery Optimization (SDO)
-
-**발견을 위한 핵심:** 미래의 agent가 당신의 skill을 찾을 수 있어야 합니다
-
-### 1. 풍부한 description 필드
-
-**목적:** agent는 주어진 작업에 어떤 skill을 로드할지 결정하기 위해 description을 읽습니다. "지금 이 skill을 읽어야 하는가?"에 답이 되도록 만드세요.
-
-**형식:** "...할 때 사용합니다"로 끝맺어 트리거 조건에 집중
-
-**CRITICAL: Description은 언제 사용하는지이지, skill이 무엇을 하는지가 아닙니다**
-
-description은 트리거 조건만 설명해야 합니다. skill의 프로세스나 워크플로우를 description에 요약하지 마세요.
-
-**왜 중요한가:** 테스트 결과, description이 skill의 워크플로우를 요약하면 agent가 skill의 전체 내용을 읽는 대신 description을 따르는 경향이 나타났습니다. "task 사이에 code review"라고 적힌 description은 agent가 단 한 번의 review만 수행하게 만들었습니다. skill의 flowchart는 두 번의 review(spec compliance 후 code quality)를 명확히 보여주었음에도 말입니다.
-
-description을 단순히 "독립적인 task로 구성된 implementation plan을 실행할 때 사용합니다"(워크플로우 요약 없음)로 바꾸자 agent는 flowchart를 올바르게 읽고 2단계 review 프로세스를 따랐습니다.
-
-**함정:** 워크플로우를 요약하는 description은 agent가 따라가는 지름길을 만들어냅니다. skill 본문은 agent가 건너뛰는 문서가 되어버립니다.
-
-```yaml
-# ❌ BAD: 워크플로우 요약 - agent가 skill을 읽는 대신 이것을 따를 수 있음
-description: plan 실행 시 사용 - task마다 subagent를 dispatch하고 task 사이에 code review 수행
-
-# ❌ BAD: 너무 많은 프로세스 디테일
-description: TDD용 - test를 먼저 작성하고, 실패를 확인하고, 최소한의 코드를 작성하고, 리팩터링
-
-# ✅ GOOD: 트리거 조건만, 워크플로우 요약 없음
-description: 현재 세션에서 독립적인 task로 구성된 implementation plan을 실행할 때 사용합니다
-
-# ✅ GOOD: 트리거 조건만
-description: 모든 기능 구현이나 버그 수정 시 implementation 코드를 작성하기 전에 사용합니다
-```
-
-**내용:**
-- 이 skill이 적용된다는 신호가 되는 구체적 트리거, 증상, 상황 사용
-- *문제*를 설명 (race condition, 일관성 없는 동작) — *언어별 증상*이 아님 (setTimeout, sleep)
-- skill 자체가 특정 기술에 종속되지 않는 한 트리거를 기술 중립적으로 유지
-- skill이 기술 종속적이라면 트리거에 명시
-- 3인칭으로 작성 (시스템 prompt에 주입됨)
-- **skill의 프로세스나 워크플로우를 절대 요약하지 말 것**
-
-```yaml
-# ❌ BAD: 너무 추상적, 모호함, 언제 사용하는지가 빠짐
-description: 비동기 테스팅용
-
-# ❌ BAD: 1인칭
-description: 테스트가 불안정할 때 제가 async 테스트를 도와드릴 수 있습니다
-
-# ❌ BAD: 기술을 언급했지만 skill이 그 기술 전용이 아님
-description: test가 setTimeout/sleep을 사용하고 불안정할 때 사용합니다
-
-# ✅ GOOD: 트리거 조건으로 끝맺음, 문제를 설명, 워크플로우 없음
-description: test에 race condition이나 타이밍 의존성이 있거나, 통과/실패가 일관되지 않을 때 사용합니다
-
-# ✅ GOOD: 기술 종속 skill에 명시적 트리거
-description: React Router를 사용하며 인증 리다이렉트를 다룰 때 사용합니다
-```
-
-### 2. 키워드 커버리지
-
-agent가 검색할 만한 단어들을 사용:
-- 에러 메시지: "Hook timed out", "ENOTEMPTY", "race condition"
-- 증상: "flaky", "hanging", "zombie", "pollution"
-- 동의어: "timeout/hang/freeze", "cleanup/teardown/afterEach"
-- 도구: 실제 명령어, 라이브러리 이름, 파일 타입
-
-### 3. 서술적 네이밍
-
-**능동태, 동사 우선 사용:**
-- ✅ `creating-skills` (X: `skill-creation`)
-- ✅ `condition-based-waiting` (X: `async-test-helpers`)
-
-### 4. 토큰 효율성 (중요)
-
-**문제:** getting-started와 자주 참조되는 skill들은 모든 대화에 로드됩니다. 모든 토큰이 중요합니다.
-
-**목표 단어 수:**
-- getting-started 워크플로우: 각각 150단어 미만
-- 자주 로드되는 skill: 전체 200단어 미만
-- 그 외 skill: 500단어 미만 (그래도 간결하게)
-
-**기법:**
-
-**디테일은 도구 help로 옮기기:**
-```bash
-# ❌ BAD: 모든 플래그를 SKILL.md에 기록
-search-conversations는 --text, --both, --after DATE, --before DATE, --limit N을 지원합니다
-
-# ✅ GOOD: --help 참조
-search-conversations는 여러 모드와 필터를 지원합니다. 자세한 내용은 --help를 실행하세요.
-```
-
-**상호 참조 사용:**
-```markdown
-# ❌ BAD: 워크플로우 디테일 반복
-검색할 때는 템플릿과 함께 subagent를 dispatch하고...
-[반복된 지시 20줄]
-
-# ✅ GOOD: 다른 skill 참조
-항상 subagent를 사용하세요 (context 50-100배 절감). REQUIRED: workflow에는 [other-skill-name]을 사용하세요.
-```
-
-**예시 압축:**
-```markdown
-# ❌ BAD: 장황한 예시 (42단어)
-your human partner: "예전에 React Router에서 인증 에러를 어떻게 처리했었죠?"
-You: React Router 인증 패턴에 대해 과거 대화를 검색하겠습니다.
-[검색어와 함께 subagent dispatch: "React Router authentication error handling 401"]
-
-# ✅ GOOD: 최소화된 예시 (20단어)
-Partner: "React Router에서 인증 에러를 어떻게 처리했죠?"
-You: 검색 중입니다...
-[subagent dispatch → 종합]
-```
-
-**중복 제거:**
-- 상호 참조된 skill에 있는 내용 반복 금지
-- 명령어로 자명한 것을 설명하지 말 것
-- 같은 패턴의 여러 예시를 포함하지 말 것
-
-**검증:**
-```bash
-wc -w skills/path/SKILL.md
-# getting-started 워크플로우: 각각 150 미만 목표
-# 그 외 자주 로드되는 것: 전체 200 미만 목표
-```
-
-**무엇을 하는지, 또는 핵심 통찰로 명명:**
-- ✅ `condition-based-waiting` > `async-test-helpers`
-- ✅ `using-skills` (X: `skill-usage`)
-- ✅ `flatten-with-flags` > `data-structure-refactoring`
-- ✅ `root-cause-tracing` > `debugging-techniques`
-
-**Gerund(-ing)는 프로세스에 적합:**
-- `creating-skills`, `testing-skills`, `debugging-with-logs`
-- 능동적, 당신이 취하는 동작을 묘사
-
-### 5. 다른 skill 상호 참조
-
-**다른 skill을 참조하는 문서를 작성할 때:**
-
-skill 이름만 사용하고, 명시적 요구 표시를 함께 적습니다:
-- ✅ Good: `**REQUIRED SUB-SKILL:** Use suberpower:test-driven-development`
-- ✅ Good: `**REQUIRED BACKGROUND:** You MUST understand suberpower:systematic-debugging`
-- ❌ Bad: `See skills/testing/test-driven-development` (필수인지 불분명)
-- ❌ Bad: `@skills/testing/test-driven-development/SKILL.md` (강제 로드, context 소모)
-
-**왜 @ 링크를 쓰지 않는가:** `@` 문법은 파일을 즉시 강제 로드해, 필요하기도 전에 200k+ context를 소비합니다.
-
-## Flowchart 사용
-
-```dot
-digraph when_flowchart {
-    "정보를 보여줘야 하는가?" [shape=diamond];
-    "내가 틀릴 수 있는 결정인가?" [shape=diamond];
-    "markdown 사용" [shape=box];
-    "작은 인라인 flowchart" [shape=box];
-
-    "정보를 보여줘야 하는가?" -> "내가 틀릴 수 있는 결정인가?" [label="예"];
-    "내가 틀릴 수 있는 결정인가?" -> "작은 인라인 flowchart" [label="예"];
-    "내가 틀릴 수 있는 결정인가?" -> "markdown 사용" [label="아니오"];
-}
-```
-
-**flowchart는 다음 경우에만 사용:**
-- 자명하지 않은 결정 지점
-- 너무 일찍 멈출 수 있는 프로세스 루프
-- "A vs B 언제 사용" 결정
-
-**flowchart를 절대 사용하지 말 것:**
-- 참조 자료 → 표, 목록
-- 코드 예제 → 마크다운 블록
-- 선형 지시 → 번호 목록
-- 의미 없는 라벨 (step1, helper2)
-
-graphviz 스타일 규칙은 이 디렉터리의 `graphviz-conventions.dot`를 참고하세요.
-
-**your human partner에게 시각화:** 이 디렉터리의 `render-graphs.js`로 skill의 flowchart를 SVG로 렌더링할 수 있습니다:
-```bash
-node ./render-graphs.js ../some-skill           # 각 다이어그램을 따로
-node ./render-graphs.js ../some-skill --combine # 모든 다이어그램을 하나의 SVG로
-```
+skill에 flowchart를 추가하거나 바꿀 때는 먼저 [references/flowcharts.md](references/flowcharts.md)를 읽으세요: flowchart가 제 몫을 하는 경우, graphviz 규칙, 렌더링 방법을 다룹니다.
 
 ## 코드 예시
 
@@ -464,7 +243,7 @@ NO SKILL WITHOUT A FAILING TEST FIRST
 
 | 베이스라인 실패 | 맞는 형식 | 틀린 형식 |
 |---|---|---|
-| 압박 속에서 규칙을 건너뛰거나 위반함 (알면서도 그렇게 함) | 금지 + 합리화 표 + red flags (아래 방탄화 섹션 참고) | 부드러운 지침 ("…를 선호하세요", "…를 고려하세요") |
+| 압박 속에서 규칙을 건너뛰거나 위반함 (알면서도 그렇게 함) | 금지 + 합리화 표 + red flags (references/bulletproofing.md 참고) | 부드러운 지침 ("…를 선호하세요", "…를 고려하세요") |
 | 따르기는 하지만 출력의 형태가 틀림 (비대한 prompt, 묻힌 판정, spec 재진술) | 긍정형 레시피 또는 계약: 출력이 **무엇인지**를 명시 (구성 요소와 그 순서) | 금지 목록 ("재진술하지 마세요", "절대 진행 과정을 서술하지 마세요") |
 | 이미 만들어 내는 산출물에서 필수 요소를 빠뜨림 | 구조적: 채워 넣는 템플릿에 REQUIRED 필드나 슬롯 | 템플릿 근처의 산문 리마인더 |
 | 동작이 조건에 따라 달라져야 함 | 관찰 가능한 판별 조건에 연결된 조건문 ("brief가 있으면 그것을 참조하세요") | 무조건 규칙 + 예외 조항 |
@@ -475,81 +254,9 @@ NO SKILL WITHOUT A FAILING TEST FIRST
 - **단서 조항을 달지 마세요.** "중요한 경우가 아니면 X 하지 마세요"는 협상을 다시 엽니다 — 같은 문구 테스트에서, 가장 성적이 좋던 레시피에 단서 조항 하나만 덧붙여도 일관되던 결과가 들쭉날쭉해졌습니다. 진짜 예외는 관찰 가능한 판별 조건에 연결된 별도의 조건문으로 표현하세요.
 - **예외 조항으로는 규칙의 적용 범위를 좁힐 수 없습니다.** "이 제한은 code block에는 적용되지 않습니다"라고 써도 code block은 여전히 억제됩니다. 출력의 일부가 예외여야 한다면, 규칙이 그 부분에 닿을 수 없도록 구조를 바꾸세요.
 
-## 합리화에 대비한 skill 방탄화
+## 합리화에 대비한 방탄화
 
-규율을 강제하는 skill(예: TDD)은 합리화에 저항해야 합니다. agent는 영리하고, 압박을 받으면 허점을 찾아냅니다.
-
-**범위:** 이 도구 모음은 규율 실패용입니다 — 규칙을 알면서도 압박 속에서 건너뛰는 agent. 출력 형태가 틀리거나 요소가 빠지는 경우에는 금지 기반 방탄화가 역효과를 냅니다. 대신 '실패에 맞는 형식 선택'의 형식을 사용하세요.
-
-**심리학 참고:** persuasion 기법이 왜 작동하는지 이해하면 체계적으로 적용할 수 있습니다. authority, commitment, scarcity, social proof, unity 원칙의 연구 기반(Cialdini, 2021; Meincke et al., 2025)은 persuasion-principles.md를 참고하세요.
-
-### 모든 허점을 명시적으로 차단
-
-규칙을 진술하는 데서 그치지 말고, 구체적인 우회를 금지하세요:
-
-<Bad>
-```markdown
-test보다 코드를 먼저 작성했나요? 삭제하세요.
-```
-</Bad>
-
-<Good>
-```markdown
-test보다 코드를 먼저 작성했나요? 삭제하세요. 처음부터 다시 시작하세요.
-
-**예외 없음:**
-- "참고용"으로 남겨두지 말 것
-- test를 작성하면서 그것을 참고해 고쳐 쓰지 말 것
-- 쳐다보지도 말 것
-- 삭제하라는 것은 삭제하라는 뜻
-```
-</Good>
-
-### "정신 vs 글자" 논쟁에 대응
-
-근본 원칙을 일찍 추가:
-
-```markdown
-**규칙의 문구를 어기는 것이 곧 규칙의 취지를 어기는 것입니다.**
-```
-
-이것은 "나는 정신을 따르고 있다" 류의 합리화 전체를 차단합니다.
-
-### 합리화 표 구축
-
-베이스라인 테스트에서 합리화를 수집합니다 (아래 Testing 섹션 참고). agent가 하는 모든 핑계가 표에 들어갑니다:
-
-```markdown
-| 핑계 | 현실 |
-|--------|---------|
-| "테스트하기엔 너무 단순하다" | 단순한 코드도 깨집니다. 테스트는 30초면 됩니다. |
-| "나중에 테스트하겠다" | 바로 통과하는 테스트는 아무것도 증명하지 못합니다. |
-| "나중에 테스트해도 같은 목표를 달성한다" | 사후 테스트 = "이게 뭘 하는 거지?" 선행 테스트 = "이게 뭘 해야 하지?" |
-```
-
-### Red Flags 목록 작성
-
-agent가 합리화하고 있을 때 스스로 체크하기 쉽게 만듭니다:
-
-```markdown
-## Red Flags - STOP and Start Over
-
-- test보다 코드가 먼저
-- "이미 수동으로 테스트했잖아요"
-- "나중에 테스트해도 같은 목적을 달성합니다"
-- "형식이 아니라 취지가 중요합니다"
-- "이 경우는 다릅니다. 왜냐하면..."
-
-**이 모든 것이 의미하는 바: 코드를 삭제하라. TDD로 처음부터 다시 시작하라.**
-```
-
-### 위반 증상에 맞춰 SDO 업데이트
-
-description에 추가: 규칙을 위반하기 직전의 증상:
-
-```yaml
-description: 모든 기능 구현이나 버그 수정 시 implementation 코드를 작성하기 전에 사용합니다
-```
+베이스라인 실패가 규율 실패라면, 지침을 작성하기 전에 [references/bulletproofing.md](references/bulletproofing.md)를 읽으세요: 허점 차단, 문구 vs 취지의 경계, 합리화 표, red flags 목록을 다룹니다.
 
 ## skill을 위한 RED-GREEN-REFACTOR
 
@@ -586,7 +293,7 @@ agent가 새 합리화를 발견했나요? 명시적 반론을 추가합니다. 
 
 micro-test는 문구를 검증할 뿐, 규율 skill의 압박 시나리오를 대체하지 않습니다.
 
-**테스팅 방법론:** 완전한 테스팅 방법론은 [testing-skills-with-subagents.md](testing-skills-with-subagents.md)를 참고하세요:
+**테스팅 방법론:** 완전한 테스팅 방법론은 [references/testing-skills-with-subagents.md](references/testing-skills-with-subagents.md)를 참고하세요:
 - 압박 시나리오 작성 방법
 - 압박 유형 (시간, 매몰비용, 권위, 피로)
 - 체계적으로 허점 막기
@@ -636,8 +343,8 @@ helper1, helper2, step3, pattern4
 - [ ] 합리화/실패의 패턴 식별
 
 **GREEN 단계 - 최소한의 skill 작성:**
-- [ ] 이름이 영문자, 숫자, 하이픈만 사용 (괄호/특수문자 없음)
-- [ ] 필수 `name`과 `description` 필드를 가진 YAML frontmatter (최대 1024자; [spec](https://agentskills.io/specification) 참고)
+- [ ] `name`이 소문자, 숫자, 하이픈만 사용 (하이픈으로 시작·끝나거나 연달아 쓰지 않음), 디렉터리 이름과 일치, 최대 64자
+- [ ] 필수 `name`과 `description` 필드를 가진 YAML frontmatter (`description` 최대 1024자; [spec](https://agentskills.io/specification) 참고)
 - [ ] description이 "...할 때 사용합니다"로 끝나고 구체적 트리거/증상 포함
 - [ ] description을 3인칭으로 작성
 - [ ] 검색을 위해 키워드를 전반에 분포 (에러, 증상, 도구)

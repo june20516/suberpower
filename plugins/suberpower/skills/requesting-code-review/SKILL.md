@@ -12,7 +12,6 @@ code reviewer subagent를 dispatch하여 문제가 연쇄적으로 확대되기 
 ## 언제 Review를 요청해야 하는가
 
 **필수:**
-- subagent-driven development에서 각 task 이후
 - 주요 기능 완료 후
 - main으로의 merge 전
 
@@ -20,6 +19,8 @@ code reviewer subagent를 dispatch하여 문제가 연쇄적으로 확대되기 
 - 막혔을 때 (새로운 관점)
 - 리팩터링 전 (baseline 확인)
 - 복잡한 bug fix 후
+
+**plan을 실행 중인가요?** suberpower:subagent-driven-development는 자체 task reviewer로 task마다 review하고, 그것과 suberpower:executing-plans 모두 [code-reviewer.md](code-reviewer.md)를 사용한 전체 branch review 한 번으로 끝납니다. 각 skill의 review 단계를 따르고, task마다 별도의 review를 추가하지 마세요.
 
 ## 요청 방법
 
@@ -34,43 +35,16 @@ HEAD_SHA=$(git rev-parse HEAD)
 `general-purpose` subagent를 dispatch하고, [code-reviewer.md](code-reviewer.md)의 template를 채우세요
 
 **Placeholders:**
-- `{DESCRIPTION}` - 무엇을 만들었는지에 대한 간략한 요약
-- `{PLAN_OR_REQUIREMENTS}` - 무엇을 해야 하는지
-- `{BASE_SHA}` - 시작 commit
-- `{HEAD_SHA}` - 종료 commit
+- `[DESCRIPTION]` - 무엇을 만들었는지에 대한 간략한 요약
+- `[PLAN_OR_REQUIREMENTS]` - 무엇을 해야 하는지
+- `[BASE_SHA]` - 시작 commit
+- `[HEAD_SHA]` - 종료 commit
 
 **3. feedback에 따라 행동:**
 - Critical 이슈는 즉시 fix
 - Important 이슈는 진행 전에 fix
 - Minor 이슈는 나중을 위해 기록
 - reviewer가 틀렸다면 push back (근거와 함께)
-
-## 예시
-
-```
-[Task 2 완료: 검증 함수 추가]
-
-You: 진행하기 전에 code review를 요청합니다.
-
-BASE_SHA=$(git log --oneline | grep "Task 1" | head -1 | awk '{print $1}')
-HEAD_SHA=$(git rev-parse HEAD)
-
-[code reviewer subagent dispatch]
-  DESCRIPTION: 4가지 이슈 타입을 가진 verifyIndex()와 repairIndex() 추가
-  PLAN_OR_REQUIREMENTS: docs/suberpowers/plans/deployment-plan.md의 Task 2
-  BASE_SHA: a7981ec
-  HEAD_SHA: 3df7661
-
-[Subagent 반환]:
-  Strengths: 깔끔한 아키텍처, 실제 테스트
-  Issues:
-    Important: 진행 상황 표시기 누락
-    Minor: 보고 간격을 위한 매직 넘버 (100)
-  Assessment: 진행 가능
-
-You: [진행 상황 표시기 fix]
-[Task 3로 계속]
-```
 
 ## 흔한 합리화
 

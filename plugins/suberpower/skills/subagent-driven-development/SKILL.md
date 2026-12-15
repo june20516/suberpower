@@ -70,23 +70,13 @@ digraph process {
         "implementer가 구현, 테스트, commit, self-review" [shape=box];
         "review package 생성, task reviewer dispatch (./task-reviewer-prompt.md)" [shape=box];
         "Spec ✅이고 quality가 Approved인가?" [shape=diamond];
-        "지적 사항이 plan 텍스트와 충돌하는가?" [shape=diamond];
-        "충돌에 대해 결정하고 ledger에 기록" [shape=box];
-        "수정 라운드 R/5: R≤3 implementer 재개, R≥4 더 강력한 모델의 새 implementer" [shape=box];
-        "범위 한정 re-review dispatch (./re-review-prompt.md)" [shape=box];
-        "모든 지적 사항이 해결되었는가?" [shape=diamond];
-        "R = 5인가?" [shape=diamond];
-        "미해결 지적 사항을 하나씩 판결" [shape=box];
-        "후속 작업이 기대는 지적 사항이 있는가?" [shape=diamond];
-        "결정하고 계속 진행. 어느 길도 추측뿐일 때만 멈춤" [shape=box];
-        "결정과 함께 ledger에 보류로 기록" [shape=box];
+        "수정 루프: 매 라운드 전에 references/fix-loop.md 읽기" [shape=box];
         "ledger에 완료 기록, todo 완료 표시" [shape=box];
     }
 
     "준비: worktree, ledger 확인, plan 읽기, 사전 점검" [shape=box];
     "남은 task가 있는가?" [shape=diamond];
-    "최종 code reviewer dispatch (../requesting-code-review/code-reviewer.md)" [shape=box];
-    "최종 지적 사항? 수정 dispatch 단 한 번, 범위 한정 re-review 한 번, 남은 것 판결" [shape=box];
+    "최종 review와 마무리: references/final-review.md 읽기" [shape=box];
     "최종 review 깨끗함: 이 plan의 작업 공간 삭제" [shape=box];
     "suberpower:finishing-a-development-branch 사용" [shape=box style=filled fillcolor=lightgreen];
 
@@ -98,25 +88,12 @@ digraph process {
     "implementer가 구현, 테스트, commit, self-review" -> "review package 생성, task reviewer dispatch (./task-reviewer-prompt.md)";
     "review package 생성, task reviewer dispatch (./task-reviewer-prompt.md)" -> "Spec ✅이고 quality가 Approved인가?";
     "Spec ✅이고 quality가 Approved인가?" -> "ledger에 완료 기록, todo 완료 표시" [label="예"];
-    "Spec ✅이고 quality가 Approved인가?" -> "지적 사항이 plan 텍스트와 충돌하는가?" [label="아니오"];
-    "지적 사항이 plan 텍스트와 충돌하는가?" -> "충돌에 대해 결정하고 ledger에 기록" [label="예"];
-    "충돌에 대해 결정하고 ledger에 기록" -> "수정 라운드 R/5: R≤3 implementer 재개, R≥4 더 강력한 모델의 새 implementer";
-    "지적 사항이 plan 텍스트와 충돌하는가?" -> "수정 라운드 R/5: R≤3 implementer 재개, R≥4 더 강력한 모델의 새 implementer" [label="아니오"];
-    "수정 라운드 R/5: R≤3 implementer 재개, R≥4 더 강력한 모델의 새 implementer" -> "범위 한정 re-review dispatch (./re-review-prompt.md)";
-    "범위 한정 re-review dispatch (./re-review-prompt.md)" -> "모든 지적 사항이 해결되었는가?";
-    "모든 지적 사항이 해결되었는가?" -> "ledger에 완료 기록, todo 완료 표시" [label="예"];
-    "모든 지적 사항이 해결되었는가?" -> "R = 5인가?" [label="아니오"];
-    "R = 5인가?" -> "수정 라운드 R/5: R≤3 implementer 재개, R≥4 더 강력한 모델의 새 implementer" [label="아니오 - 다음 라운드"];
-    "R = 5인가?" -> "미해결 지적 사항을 하나씩 판결" [label="예 - breaker 작동"];
-    "미해결 지적 사항을 하나씩 판결" -> "후속 작업이 기대는 지적 사항이 있는가?";
-    "후속 작업이 기대는 지적 사항이 있는가?" -> "결정하고 계속 진행. 어느 길도 추측뿐일 때만 멈춤" [label="예"];
-    "후속 작업이 기대는 지적 사항이 있는가?" -> "결정과 함께 ledger에 보류로 기록" [label="아니오"];
-    "결정과 함께 ledger에 보류로 기록" -> "ledger에 완료 기록, todo 완료 표시";
+    "Spec ✅이고 quality가 Approved인가?" -> "수정 루프: 매 라운드 전에 references/fix-loop.md 읽기" [label="아니오"];
+    "수정 루프: 매 라운드 전에 references/fix-loop.md 읽기" -> "ledger에 완료 기록, todo 완료 표시" [label="해결됨, 또는 한도에서 보류됨"];
     "ledger에 완료 기록, todo 완료 표시" -> "남은 task가 있는가?";
     "남은 task가 있는가?" -> "implementer subagent dispatch (./implementer-prompt.md)" [label="예"];
-    "남은 task가 있는가?" -> "최종 code reviewer dispatch (../requesting-code-review/code-reviewer.md)" [label="아니오"];
-    "최종 code reviewer dispatch (../requesting-code-review/code-reviewer.md)" -> "최종 지적 사항? 수정 dispatch 단 한 번, 범위 한정 re-review 한 번, 남은 것 판결";
-    "최종 지적 사항? 수정 dispatch 단 한 번, 범위 한정 re-review 한 번, 남은 것 판결" -> "최종 review 깨끗함: 이 plan의 작업 공간 삭제";
+    "남은 task가 있는가?" -> "최종 review와 마무리: references/final-review.md 읽기" [label="아니오"];
+    "최종 review와 마무리: references/final-review.md 읽기" -> "최종 review 깨끗함: 이 plan의 작업 공간 삭제";
     "최종 review 깨끗함: 이 plan의 작업 공간 삭제" -> "suberpower:finishing-a-development-branch 사용";
 }
 ```
@@ -128,55 +105,40 @@ suberpower:using-git-worktrees로 새로 만들거나 기존 것을 확인합니
 your human partner의 명시적 동의 없이 main/master 브랜치에서 implementation을
 절대 시작하지 마세요.
 
+Task 1을 dispatch하기 전에
+[references/branch-guard.md](references/branch-guard.md)를 읽고 따르세요.
+
 대화 기억은 compaction을 넘어 살아남지 못합니다. 실제 세션에서 자기 위치를
 잃은 controller가 이미 끝난 task 묶음 전체를 다시 dispatch한 일이 있습니다 —
 관찰된 실패 중 가장 비싼 것입니다. 진행 상황은 todo만이 아니라 ledger 파일에도
 기록하세요.
 
-- plan마다 작업 공간이 하나씩 있습니다: skill을 시작할 때 이 skill의
-  `bash scripts/sdd-workspace PLAN_FILE`을 실행하세요 — git이 무시하는 plan
+- plan마다 작업 공간이 하나씩 있습니다: skill을 시작할 때, 실행 중인 작업
+  트리에서 이 skill의 `bash scripts/sdd-workspace PLAN_FILE`을 절대 경로로
+  실행하세요 — git이 무시하는 plan
   전용 디렉터리(`<repo-root>/.suberpowers/sdd/` 아래)를 출력하며, 여기에 **이**
   plan의 모든 산출물(ledger, brief, 보고서, review package)이 들어갑니다.
   다른 plan의 디렉터리는 절대 읽거나 쓰지 마세요.
-- 이 plan의 ledger가 `<workspace>/progress.md`에 있는지 확인하세요. 첫 줄이
-  당신의 plan 파일을 가리킨다면, `Task <N>: complete` 줄이 있는 task는 DONE입니다
-  — 다시 dispatch하지 말고, 그 줄이 없는 첫 task부터 재개하세요. 마지막 줄이
-  수정 라운드인 task는 루프 도중에 있는 것입니다: 다음 라운드부터 루프를
-  재개하세요. 첫 줄이 다른 plan 파일을 가리키는 ledger — 또는 예전 평면 경로
-  `.suberpowers/sdd/progress.md`에 남은 ledger — 는 다른 plan의 진행 기록입니다:
-  그대로 두고 당신의 ledger를 새로 시작하세요.
+- 이 plan의 ledger가 `<workspace>/progress.md`에 있는지 확인하세요. 있다면
+  무엇보다 먼저 [references/resuming.md](references/resuming.md)를 읽으세요:
+  누구의 ledger인지, 어디서 재개할지 알려 줍니다.
 - ledger를 만들 때 첫 줄에 그 정체를 적으세요:
   `# SDD ledger — plan: <plan 파일 경로>`.
 - ledger는 복구 지도입니다: 당신의 context가 그것을 만든 기억을 잃어도,
   ledger가 가리키는 commit은 git에 남아 있습니다. compaction 후에는 자신의
   기억보다 ledger와 `git log`를 믿으세요.
 - `git clean -fdx`는 작업 공간을 지웁니다(git이 무시하는 임시 공간이기
-  때문입니다). 그렇게 되면 `git log`로 복구하세요.
+  때문입니다). 그렇게 되면 완료된 task는 `git log`로 복구하세요. 결정(Ruling)과
+  연기된 Minor는 git에 없으므로 사라집니다.
 
 plan을 한 번 읽고, 맥락과 Global Constraints를 기록한 뒤, task마다 todo를
 만드세요. plan이 Spec을 명시한다면 그것도 읽으세요: spec은 plan이 근거로 삼는
 기준이며, plan 안의 충돌은 spec에 비추어 해결합니다. 도달할 수 있는 spec이 없는
 plan이라면 ledger에 그렇다고 적으세요 — spec 없이 내린 결정은 잠정적입니다.
 
-Task 1을 dispatch하기 전에, 확인하는 대로 무엇을 확인했는지 적으면서 plan의
-충돌을 한 번 훑으세요:
-
-- 서로 모순되거나 plan의 Global Constraints와 모순되는 task
-- plan이 명시적으로 요구하지만 review 기준은 결함으로 보는 것(아무것도
-  assert하지 않는 테스트, 로직 블록을 그대로 복제한 것)
-
-이 점검의 산출물은 판정이 아니라 표입니다. 파일이나 인터페이스를 공유하는 task
-쌍마다 한 행: 두 task, 한쪽이 만드는 것과 다른 쪽이 소비하는 것, 그리고 발견한
-것. task마다 한 행: 그 task의 텍스트가 스스로 일관적인지 — 명시한 테스트를
-명시한 코드와, 만드는 파일을 나중에 건드리는 파일과 대조한 결과. 이런 행 없이 "점검 결과
-깨끗함"이라고 하는 것은 실제로 점검한 것이 아닙니다.
-
-표를 ledger에 기록하세요. 발견한 모든 것을 실행 시작 전에 결정하세요 — 각
-발견을 그것을 요구하는 plan 텍스트와 대조해서 — 그리고 각 결정을 ledger에
-기록하세요. 점검 결과가 깨끗하면 별말 없이 진행하세요. 점검이 드러낸 충돌은
-각각 결정하고 — spec이 구속력 있는 기준이고, plan은 그 논증입니다 — 그 행
-옆에 결정을 기록한 뒤 Task 1을 dispatch하세요. 구현 과정에서야 드러나는 충돌은
-review 루프가 여전히 걸러 냅니다.
+Task 1을 dispatch하기 전에 [references/preflight.md](references/preflight.md)를
+읽고 거기서 설명하는 충돌 점검을 실행하세요. 점검 표와 결정은 ledger에
+기록합니다.
 
 ## 모델 선택
 
@@ -217,12 +179,9 @@ implementer에는 가장 저렴한 등급을 쓰세요. 단일 파일의 기계�
 
 ## Task 루프
 
-**같은 형태의 작은 작업은 묶으세요.** plan에 각각이 같은 종류의 작고 독립적인 편집인
-task가 여러 개 있다면 — 여러 파일에 반복되는 같은 한 줄 수정, 상수 변경, 필드
-추가 — task마다 subagent를 하나씩 dispatch하지 마세요. 모든 파일과 그 변경을
-나열한 **하나의** dispatch brief를 작성해 묶음 전체를 subagent 하나에 보내고,
-그 diff를 한 단위로 review하세요. task당 dispatch 하나는 자체 판단, 자체 테스트,
-자체 review 대상이 필요한 작업에만 쓰세요.
+**같은 형태의 작은 작업:** plan에 같은 종류의 작은 편집이 여러 파일에 걸쳐
+나열되어 있다면, dispatch하기 전에 [references/batching.md](references/batching.md)를
+읽으세요.
 
 dispatch prompt에 붙여 넣는 모든 것 — 그리고 subagent가 출력해 돌려주는 모든
 것 — 은 세션이 끝날 때까지 당신의 context에 상주하며, 이후 모든 turn에서 다시
@@ -242,9 +201,10 @@ polling하지 마세요. 그렇다고 기한 없이 말없이 기다리기만 �
 dispatch하기 전에 BASE(`git rev-parse HEAD`)를 기록하세요 — review package와
 수정 라운드 diff에 필요합니다.
 
-- **Task brief:** implementer를 dispatch하기 전에 이 skill의
-  `bash scripts/task-brief PLAN_FILE N`을 실행하세요 — task의 전체 텍스트를
-  고유한 이름의 파일로 추출하고 그 경로를 출력합니다. brief가 요구사항의
+- **Task brief:** implementer를 dispatch하기 전에, 실행 중인 작업 트리에서 이
+  skill의 `bash scripts/task-brief PLAN_FILE N`을 절대 경로로 실행하세요 — plan
+  header(그 안의 Global Constraints는 모든 task를 구속합니다)와 task의 전체
+  텍스트를 고유한 이름의 파일에 쓰고 그 경로를 출력합니다. brief가 요구사항의
   유일한 출처로 남도록 dispatch를 구성하세요. dispatch에는 다음이 들어가야
   합니다: (1) 이 task가 프로젝트에서 어디에 속하는지 한 줄, (2) "먼저 이것을
   읽으세요 — 당신의 요구사항이며, 그대로 써야 할 정확한 값이 들어 있습니다"라고
@@ -278,19 +238,11 @@ dispatch하기 전에 BASE(`git rev-parse HEAD`)를 기록하세요 — review p
 
 Implementer subagent는 네 가지 상태 중 하나를 보고합니다. 각각을 적절히 처리하세요.
 
-**DONE:** review package를 생성하고(`bash scripts/review-package PLAN_FILE BASE HEAD`, 이 skill의 디렉터리에서 실행 — 기록한 고유 파일 경로를 출력합니다. BASE는 implementer를 dispatch하기 전에 기록한 commit입니다 — `HEAD~1`은 절대 쓰지 마세요. 여러 commit으로 된 task에서 마지막 commit을 제외한 전부를 조용히 빠뜨립니다), 출력된 경로와 함께 task reviewer를 dispatch하세요.
+**DONE:** review package를 생성하고(`bash scripts/review-package PLAN_FILE BASE HEAD`, 실행 중인 작업 트리에서 절대 경로로 실행 — 기록한 고유 파일 경로를 출력합니다. BASE는 implementer를 dispatch하기 전에 기록한 commit입니다 — `HEAD~1`은 절대 쓰지 마세요. 여러 commit으로 된 task에서 마지막 commit을 제외한 전부를 조용히 빠뜨립니다), 출력된 경로와 함께 task reviewer를 dispatch하세요.
 
-**DONE_WITH_CONCERNS:** implementer가 작업을 완료했지만 우려 사항을 표시했습니다. 진행하기 전에 그 우려 사항을 읽어보세요. 우려가 정확성이나 범위에 관한 것이라면 review 전에 해결하세요. 단순한 관찰(예: "이 파일이 커지고 있다")이라면 메모해두고 review로 진행하세요.
-
-**NEEDS_CONTEXT:** implementer가 제공받지 못한 정보가 필요합니다. 누락된 context를 제공하고 다시 dispatch하세요.
-
-**BLOCKED:** implementer가 task를 완료할 수 없습니다. blocker를 평가하세요:
-1. context 문제라면 더 많은 context를 제공하고 같은 모델로 다시 dispatch합니다
-2. task에 더 많은 추론이 필요하다면 더 강력한 모델로 다시 dispatch합니다
-3. task가 너무 크다면 더 작은 조각으로 나눕니다
-4. plan 자체가 잘못되었다면 수정 방향을 결정해 ledger에 기록하고, 그 결정을 dispatch에 담아 다시 dispatch합니다
-
-escalate를 **절대** 무시하거나 변경 없이 같은 모델에게 재시도를 강요하지 마세요. implementer가 막혔다고 말했다면 무언가가 바뀌어야 합니다.
+**그 밖의 상태**(DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED):
+[references/handling-reports.md](references/handling-reports.md)를 읽고
+따르세요. 그런 보고를 받을 때마다 매번 그렇게 하세요.
 
 implementer가 질문하면 — 시작 전이든 작업 중이든 — 명확하고 완전하게
 답하고, 필요하면 추가 context를 제공하고, implementation으로 서두르게 하지
@@ -304,9 +256,9 @@ task별 review는 task 범위의 관문입니다. 폭넓은 review는 브랜치 
 필요합니다. implementer의 self-review는 task review를 절대 대신하지 못합니다. 둘 다
 필요합니다.
 
-- reviewer에게 diff를 파일로 넘기세요: 이 skill의
-  `bash scripts/review-package PLAN_FILE BASE HEAD`를 실행하고 출력된 파일
-  경로를 reviewer에게 넘기세요(bash가 없다면: 해당 범위의 `git log --oneline`,
+- reviewer에게 diff를 파일로 넘기세요: 실행 중인 작업 트리에서 이 skill의
+  `bash scripts/review-package PLAN_FILE BASE HEAD`를 절대 경로로 실행하고 출력된
+  파일 경로를 reviewer에게 넘기세요(bash가 없다면: 해당 범위의 `git log`,
   `git diff --stat`, `git diff -U10`을 고유한 이름의 파일 하나로
   리다이렉트하세요). 그 출력은 당신의 context에 절대 들어오지 않고, reviewer는
   commit 목록, stat 요약, context를 포함한 전체 diff를 Read 한 번으로 봅니다.
@@ -331,12 +283,9 @@ task별 review는 task 범위의 관문입니다. 폭넓은 review는 브랜치 
   prompt에 "지적하지 마세요", "X를 결함으로 취급하지 마세요", "많아야 Minor",
   "plan이 그렇게 정했다" 같은 말이 들어 있다면 — 멈추세요: 당신은 미리 판단하고
   있으며, 대개 review 루프를 피하려는 것입니다.
-task reviewer는 "⚠️ Cannot verify from diff" 항목을 보고할 수 있습니다 —
-변경되지 않은 코드에 있거나 여러 task에 걸친 요구사항입니다. 이 항목이
-review의 나머지를 막지는 않지만, task를 완료로 표시하기 전에 각각을 직접
-해결해야 합니다: reviewer에게 없는 plan과 task 간 context를 당신이 가지고
-있습니다. 어떤 항목이 실제 공백임을 확인했다면, spec review 실패로 취급하세요
-— 다른 지적 사항과 함께 수정 루프에 들어갑니다.
+reviewer가 "⚠️ Cannot verify from diff" 항목을 보고하면, task를 완료로
+표시하기 전에 [references/cannot-verify.md](references/cannot-verify.md)를
+읽으세요.
 
 템플릿: [task-reviewer-prompt.md](task-reviewer-prompt.md)
 
@@ -345,75 +294,10 @@ review의 나머지를 막지는 않지만, task를 완료로 표시하기 전�
 review가 spec ❌, Critical 또는 Important 지적 사항, 또는 실제 공백으로 확인한
 ⚠️ 항목을 보고하면 루프가 시작됩니다.
 
-루프가 시작되기 전에, 두 가지 경로는 곧바로 루프 밖으로 빠집니다:
-
-- Minor 지적 사항은 그때그때 progress ledger에 기록하고
-  (`Task <N>: minor (deferred): <한 줄 요약>`), 브랜치 전체에 대한 최종 review가
-  그 목록을 보고 merge 전에 고쳐야 할 것을 가려내도록 알려 주세요. 아무도 읽지
-  않는 취합 목록은 조용한 폐기입니다. Minor 지적 사항은 절대 루프에 들어가지
-  않습니다.
-- plan-mandated로 표시된 지적 사항 — 또는 plan 텍스트가 요구하는 것과 충돌하는
-  모든 지적 사항 — 은 당신이 결정할 몫입니다: 지적 사항을 plan 텍스트와 견주어
-  보고, spec을 구속력 있는 기준으로 삼아 결정하고, 행동하기 전에 그 결정을
-  ledger에 기록하세요. plan이 요구한다는 이유로 지적 사항을 묵살하지 말고,
-  기록된 결정 없이 plan과 모순되는 수정을 dispatch하지 마세요.
-나머지는 모두 루프에 들어갑니다. 수정 라운드 하나는 수정 dispatch 한 번과
-범위 한정 re-review 한 번입니다. task당 최대 다섯 라운드입니다:
-
-**라운드 1-3 — 원래 implementer를 재개하세요.** 미해결 지적 사항을 그대로
-보내세요. 그 implementer의 context는 온전합니다: task, 코드, 자신의 선택을 알고
-있습니다. harness가 살아 있는 subagent에게 메시지를 더 보낼 수 없다면, brief
-경로, report 파일 경로, 지적 사항을 담아 새 implementer를 dispatch하세요 —
-어느 쪽이든 report 파일이 영속적인 기억입니다.
-
-**라운드 4-5 — 더 강력한 모델로 새 implementer를 dispatch하세요** (모델 선택
-섹션에 따라). brief 경로, report 파일 경로, 미해결 지적 사항과 함께 다음 문구를
-담으세요: "이전 implementer가 이 task를 [N]번 시도했습니다. 이제 당신이 맡습니다.
-무엇을 시도했는지는 report 파일을 읽으세요." 세 번 재개해도 끝나지 않는 루프는
-대개 implementer가 자기 문제를 보지 못한다는 뜻입니다 — 새로운 시각과 능력
-상향을 한 번에 얻습니다.
-
-**매 라운드, 어느 쪽이든:** implementer는 수정하고, 수정한 코드를 커버하는
-테스트를 다시 실행하고, 같은 report 파일에 수정 보고서를 덧붙이고, 짧은 계약
-형식으로 회신합니다. reviewer를 다시 dispatch하기 전에, 수정 보고서에 수정한
-코드를 커버하는 테스트, 실행한 명령, 출력이 들어 있는지 확인하세요. 세 가지가 모두 있을 때
-re-review를 dispatch하세요. 수정 메시지에 커버하는 테스트 파일을 명시하세요 — 한
-줄 수정에 전체 suite는 필요 없습니다.
-
-**re-review는 범위가 한정됩니다.** `bash scripts/review-package PLAN_FILE FIX_BASE HEAD`를
-실행하고(FIX_BASE는 이전 review가 본 head), 지적 사항 목록, brief, report 파일,
-출력된 diff 경로와 함께 [re-review-prompt.md](re-review-prompt.md)를
-dispatch하세요. re-reviewer는 각 지적 사항을 ADDRESSED 또는 NOT ADDRESSED로
-판정하고, 수정 diff 안에서만 새로 깨진 것을 지적합니다. 수정 diff에서 새로 깨진
-Critical/Important는 미해결 지적 사항 목록에 합류합니다. 범위 밖 관찰
-사항(Out-of-Scope Observations)은 연기된 Minor로 ledger에 기록합니다 — 절대
-루프를 늘리지 않습니다.
-
-**각 라운드 후,** ledger에 덧붙이세요:
-`Task <N>: fix round <R>/5 (<X> addressed, <Y> open — <지적 사항 한 줄 요약들>; commits <a7>..<b7>)`
-
-controller 세션에서 지적 사항을 절대 직접 고치지 마세요 — 당신의 context는 조율을
-위해 깨끗하게 유지되어야 하고, controller의 수정은 review를 건너뜁니다.
-
-**Breaker.** 라운드 5의 re-review 후에도 지적 사항이 열려 있다면, dispatch를
-멈추세요. 미해결 지적 사항을 하나씩 직접 판결하세요 — reviewer에게 없는 plan과
-task 간 context를 당신이 가지고 있습니다:
-
-- **reviewer가 틀렸거나, 논쟁의 여지가 있는 지적:** 보류하세요 —
-  `Task <N>: parked — <지적 사항> — Ruling: <코드를 그대로 두는 이유>`. 최종
-  review가 양쪽을 모두 봅니다.
-- **실제 문제지만 후속 작업이 그 위에 쌓이지 않음:** 같은 방식으로 보류하되,
-  실제 문제이며 연기한다는 결정을 적으세요.
-- **실제 문제이고 후속 작업이 기댐** — 이후 task가 그 위에 쌓이거나, plan 결함을
-  드러냄: 의존하는 작업을 풀어 줄 가장 작은 변경을 결정하고,
-  `Task <N>: Ruling: <지적 사항> — <무엇을 결정했고 왜>`로 ledger에 기록하고,
-  다음 task의 dispatch에 담으세요. 구조적 실패를 조용히 보류하면 의존하는 모든
-  task가 그 위에 쌓입니다. 그 결함 때문에 어느 길로 가든 추측일 수밖에 없을
-  때만 멈추세요.
-
-판결은 한도에 도달했을 때만 하세요. 루프를 끝내려고 더 일찍 판결하는 것은
-이름만 바꾼 사전 판단입니다. 모든 판결은 ledger 항목입니다 — 조용한 폐기는
-금지됩니다.
+루프가 시작되면 [references/fix-loop.md](references/fix-loop.md)를 읽고
+따르세요. 이 세션에서 앞서 읽었더라도 매 라운드 전에 다시 읽으세요: 라운드
+한도, breaker, 각 라운드가 ledger에 쓰는 줄이 거기 있고, 그에 대한 당신의 기억은
+compaction을 넘어 살아남지 못합니다.
 
 ### 5. Task 완료
 
@@ -429,44 +313,9 @@ task로 넘어가지 마세요.
 
 ## 최종 Review
 
-브랜치 전체에 대한 최종 review도 package를 받습니다:
-`bash scripts/review-package PLAN_FILE MERGE_BASE HEAD`를 실행하고(MERGE_BASE =
-브랜치가 시작된 commit, 예: `git merge-base main HEAD`) 출력된 경로를 최종
-review dispatch에 넣으세요. 그러면 최종 reviewer는 git 명령으로 브랜치 diff를
-다시 만들어 내는 대신 파일 하나를 읽습니다. 사용 가능한 가장 강력한 모델로
-(모델 선택 섹션 참조) suberpower:requesting-code-review의
-[code-reviewer.md](../requesting-code-review/code-reviewer.md)를 사용해
-dispatch하세요. ledger의 연기된 Minor 줄과 보류된 줄을 알려 주어, merge 전에
-고쳐야 할 것을 가려내게 하세요.
-
-브랜치 전체에 대한 최종 review가 지적 사항을 반환하면, 전체 지적 사항 목록과
-함께 **단 하나의** 수정 subagent를 dispatch하세요 — 지적 사항마다 수정자를 하나씩
-두지 마세요. 지적 사항별 수정자는 각자 context를 다시 쌓고 suite를 다시
-실행합니다. 실제 세션에서 최종 review 일괄 수정의 비용이 모든 task를 합친 것보다
-컸습니다. 그런 다음 그 일괄 수정에 대해 정확히 한 번의 범위 한정 re-review를
-실행하세요(수정 범위에 대한 `bash scripts/review-package PLAN_FILE FIX_BASE HEAD`,
-[re-review-prompt.md](re-review-prompt.md)). 남은 지적 사항은 task 루프의 breaker와
-같은 방식으로 판결하세요: 결정과 함께 보류하거나, 후속 작업이 기대는 것은
-결정하고 무엇을 결정했는지 ledger에 기록하세요. 여기서도 앞서 말한 네 가지
-경우만 당신을 멈춰 세웁니다. 두 번째 일괄 수정은 없습니다 — 후속 작업이 기대는
-지적 사항이 남아 있다면, 그것은 finishing-a-development-branch가 선택지를 제시할 때 your human
-partner에게 드러납니다.
-
-## 마무리
-
-무엇이든 지우기 전에, `Ruling:`이 들어 있는 ledger의 모든 줄 — 사전 점검 결정,
-보류된 지적 사항, breaker 판결, 전부 — 을 모아 최종 메시지의 "Rulings I made(내가
-내린 결정)" 아래에 내린 순서대로, 각각 틀렸을 때 치르는 비용과 함께 적으세요.
-이 목록은 빠짐이 없어야 합니다: ledger에 결정이 있으면 목록에도 있습니다. 이
-목록은 당신이 your human partner를 대신해 내린 결정이 your human partner에게 닿는
-유일한 통로입니다 — your human partner는 이 목록을 읽고 당신이 잘못 판단한 것을 다시 작업합니다.
-작업 공간과 함께 사라진 결정은 몰래 내린 결정입니다.
-
-브랜치 전체에 대한 최종 review가 깨끗하고 그 수정이 merge되면, 이 plan의 작업
-공간을 삭제하세요(`rm -rf <workspace>`) — 이제 git 히스토리가 기록입니다. 형제
-디렉터리는 다른 plan의 것입니다. 건드리지 마세요.
-
-suberpower:finishing-a-development-branch를 사용하세요.
+모든 task가 완료되면 [references/final-review.md](references/final-review.md)를
+읽고 따르세요. 브랜치 전체에 대한 review, 그 한 번의 일괄 수정, 마무리 방법이
+들어 있습니다.
 
 ## 흔한 합리화
 
@@ -482,69 +331,3 @@ suberpower:finishing-a-development-branch를 사용하세요.
 | "ledger 기록은 오버헤드다" | ledger는 compaction을 넘어 살아남는 것입니다. ledger가 없던 controller는 이미 끝난 task 묶음 전체를 다시 dispatch했습니다. |
 | "implementer가 자기 reviewer를 띄웠으니 공짜로 확신이 늘었다" | 같은 diff를 review하는 중복된 자리일 뿐입니다. 관문은 task review입니다. 작업자가 띄운 reviewer는 엄밀함이 아니라 지적해야 할 결함입니다. |
 
-## 예시 워크플로우
-
-```
-You: 이 plan을 실행하기 위해 Subagent-Driven Development를 사용합니다.
-
-[준비: worktree 확인됨]
-[plan 파일을 한 번 읽음: docs/suberpowers/plans/feature-plan.md]
-[작업 공간 확인: bash scripts/sdd-workspace docs/suberpowers/plans/feature-plan.md — 안에 ledger 없음, 새로 시작]
-[모든 task로 todo 생성]
-
-Task 1: Hook 설치 스크립트
-
-[Task 1에 대해 task-brief 실행, brief + report 경로 + context와 함께 implementer dispatch]
-
-Implementer: "시작하기 전에 — hook을 user 레벨에 설치해야 하나요, 아니면 system 레벨에 설치해야 하나요?"
-
-You: "User 레벨입니다 (~/.claude/suberpowers/hooks/)"
-
-Implementer: [잠시 후]
-  - install-hook 명령 구현
-  - 테스트 추가, 5/5 통과
-  - self-review: --force flag를 빠뜨린 것을 발견해 추가함
-  - Commit 완료
-
-[review-package PLAN_FILE BASE HEAD 실행, 출력된 경로와 함께 task reviewer dispatch]
-Task reviewer: Spec ✅ - 모든 요구사항 충족, 추가된 것 없음.
-  Strengths: 좋은 테스트 커버리지, 깔끔함. Issues: None. Task quality: Approved.
-
-[Ledger: Task 1: complete (commits a1b2c3d..d4e5f6a, review clean)]
-
-Task 2: 복구 모드
-
-[Task 2에 대해 task-brief 실행, brief + report 경로 + context와 함께 implementer dispatch]
-
-Implementer: [질문 없이 진행]
-  - verify/repair 모드 추가
-  - 8/8 테스트 통과
-  - Commit 완료
-
-[review-package PLAN_FILE BASE HEAD 실행, 출력된 경로와 함께 task reviewer dispatch]
-Task reviewer: Spec ❌:
-  - 누락: 진행 상황 보고 (spec에 "100개 항목마다 보고"라고 명시됨)
-  Issues (Important): 매직 넘버 (100)
-
-[수정 라운드 1: 두 지적 사항과 함께 implementer 재개]
-Implementer: 진행 상황 보고 추가, PROGRESS_INTERVAL 상수로 추출.
-  test/recovery.test.js 재실행 — 10/10 통과. 수정 보고서 덧붙임.
-
-[review-package PLAN_FILE FIX_BASE HEAD 실행, 범위 한정 re-review dispatch]
-Re-reviewer: 진행 상황 보고 누락 — ADDRESSED (src/recovery.js:41).
-  매직 넘버 — ADDRESSED (src/recovery.js:7). New Breakage: None.
-  Verdict: All findings addressed.
-
-[Ledger: Task 2: fix round 1/5 (2 addressed, 0 open; commits d4e5f6a..b7c8d9e)]
-[Ledger: Task 2: complete (commits d4e5f6a..b7c8d9e, review clean)]
-
-...
-
-[모든 task 완료 후]
-[review-package PLAN_FILE MERGE_BASE HEAD 실행, 가장 강력한 모델로 최종 code-reviewer dispatch]
-Final reviewer: 모든 요구사항 충족. 연기된 Minor 분류 완료: merge를 막는 것 없음.
-
-[이 plan의 작업 공간 삭제 — 이제 기록은 git에 있음]
-
-완료! suberpower:finishing-a-development-branch를 사용합니다.
-```

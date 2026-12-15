@@ -10,17 +10,17 @@ Upstream: [obra/superpowers](https://github.com/obra/superpowers)
 
 | 항목 | 값 |
 |---|---|
-| Upstream SHA | `8ca22dba9a94f28898bbce59f2537ff4d87c747d` |
-| Upstream 날짜 | 2026-09-25 |
-| 기준 릴리스 | `v6.4.2` |
+| Upstream SHA | `522986dabe61efd8bee711a6ffe30df679cf6195` |
+| Upstream 날짜 | 2026-12-12 |
+| 기준 릴리스 | `v7.1.0` |
 | 포크 최초 커밋 | 2026-06-10 (`74f1f9e`) |
-| 마지막 동기화 | 2026-10-07 (이전 baseline `6fd4507`, 2026-05-29) |
+| 마지막 동기화 | 2026-12-16 (이전 baseline `8ca22db` v6.4.2, 2026-09-25) |
 
 **주의:** upstream 저장소는 skill을 `skills/<name>/`에 두고, 이 포크는 `plugins/suberpower/skills/<name>/`에 둡니다. 경로 대응에 유의하세요.
 
 ---
 
-## 미반영 변경: 없음 (v6.4.2 기준, 2026-10-07)
+## 미반영 변경: 없음 (v7.1.0 기준, 2026-12-16)
 
 ---
 
@@ -63,36 +63,27 @@ git diff <BASELINE_SHA> upstream-<tag> -- skills/  # 변경 산정
 
 ---
 
-## 이번 동기화의 포크 고유 사항 (v6.4.2)
+## 이번 동기화의 포크 고유 사항 (v7.1.0)
 
 다음 동기화 담당자를 위한 목록입니다. upstream과 비교해 차이가 보여도 아래 항목은 결함이 아닙니다.
 
 **의도적 미반영**
-- `using-git-worktrees` 전체 — D-002, 사용자 결정 "worktree는 포크 우선". `sync-structure-check.sh`에서 이 skill만 MISMATCH가 나는 것이 정상입니다
-- `finishing-a-development-branch`의 전역 worktree 경로 인식 — D-002 확장. upstream은 전역 경로를 정리 판정에서 뺐지만 이 포크는 유지합니다
+- `using-git-worktrees` 대부분 — D-002. v7.1.0에서는 zsh `path` 변수 버그, poetry 판별, 여러 repo 안내 행만 옮겼습니다. native 도구용 base 커밋 확인과 `check-ignore` 대상 수정은 포크가 native 도구를 쓰지 않고 worktree를 레포 밖에 두므로 해당이 없습니다. `sync-structure-check.sh`에서 이 skill만 MISMATCH가 나는 것이 정상입니다
+- `finishing-a-development-branch`의 "지시문에 적힌 worktree 디렉터리" 조건 — 포크 worktree는 항상 전역 경로에 만들어져 쓰일 일이 없으므로 넣지 않았습니다 (2026-12-16 사용자 결정). 미커밋 파일 보호 규칙과 `.suberpowers/sdd`·`brainstorm` 확인은 반영했습니다
 
 **포크 고유 개조**
-- `diagnosing-suberpowers` 이슈 흐름 — D-008. upstream→포크 순으로 검색, 포크 우선 보고, upstream 보고는 영어·선택·별도 승인
+- `diagnosing-suberpowers` 이슈 흐름 — D-008. 검색어 개인정보 규칙과 Scrub은 포크·upstream 두 경로 모두에 적용합니다. 포크 경로는 번역 양식(`templates/issue.md`, `.github/ISSUE_TEMPLATE/bug_report.md`)을, upstream 경로는 영어 양식(`templates/issue-upstream.en.md`)을 씁니다 (2026-12-16 사용자 결정). `github-issues.md`의 구조 MISMATCH는 정상입니다
 
 **포크 고유 코드 변경**
 - brainstorming `scripts/server.cjs` — 버전 manifest 탐색 목록에 `.claude-plugin/plugin.json` 추가 (포크에는 `package.json`이 없음)
 - brainstorming `scripts/server.cjs` — 텔레메트리(버전이 붙은 Prime Radiant 로고 요청) **기본 꺼짐**. `SUBERPOWERS_ENABLE_TELEMETRY`를 켰을 때만 로고를 불러오며, upstream 끄기 변수(`SUPERPOWERS_DISABLE_TELEMETRY` 등)가 우선합니다 (2026-10-07 사용자 결정). 로고가 없을 때 화면 표기도 `Prime Radiant Suberpowers` 대신 `Suberpowers`
-- `skills/writing-skills/package.json` = `{"type":"module"}` 추가 — `render-graphs.js`가 ESM이기 때문입니다. plugin 루트에 두면 `server.cjs`의 버전 탐색이 먼저 읽으므로 이 디렉터리에만 둡니다
-- diagnosing `prompts/stumbles.md` — 한국어 되짚기 표현 예시 추가
+- `skills/writing-skills/package.json` = `{"type":"module"}` — `render-graphs.js`가 ESM이기 때문입니다 (upstream은 저장소 루트 `package.json`에 기댐). 최신 Node는 ESM을 자동 감지하지만 22.12 미만 호환을 위해 유지합니다. plugin 루트에 두면 `server.cjs`의 버전 탐색이 먼저 읽으므로 이 디렉터리에만 둡니다
+- SDD·executing-plans 스크립트 — upstream 그대로에 `.superpowers` → `.suberpowers` 경로 치환만 했습니다
 
-**완화책 제거**
-- M-1~M-3 제거 — [MITIGATIONS.md](./MITIGATIONS.md)의 `## 종료된 완화` 참조
+**크기 기준**
+- upstream `tests/skill-size`는 SKILL.md를 20,000 **byte**로 제한하지만, 실제 기준은 Claude Code가 compaction 뒤 skill을 자르는 20,000 **자**입니다. 한국어는 한 글자가 3 byte라 일부 SKILL.md가 20,000 byte를 넘지만, 글자 수로는 가장 긴 파일도 약 14,400자입니다
 
-**알려진 upstream 결함 (포크도 동일)**
-- `executing-plans/scripts/task-done` — 출력이 없는 test command는 통과해도 exit 1로 끝나고 ledger에 기록되지 않습니다 (`set -euo pipefail` 아래에서 빈 로그를 `grep`). upstream 보고 후보입니다
-- upstream `skills/using-superpowers/references/codex-tools.md`가 `finishing-a-development-branch`의 환경 감지를 Step 1로 잘못 가리킵니다 — 포크는 Step 2로 바로잡았습니다 (포크 고유 수정)
-
----
-
-## 동기화에서 제외할 것
-
-**→ [divergence.md](./divergence.md)** — 근거·정책과 함께 관리되며 기계 검증됩니다.
-
-```bash
-./scripts/check-divergence.sh
-```
+**upstream 테스트를 포크에 돌릴 때**
+- `skills/using-superpowers` → `skills/using-suberpowers`, `.superpowers` → `.suberpowers`로 바꿔야 합니다
+- SDD·executing-plans 스크립트 테스트는 git 오류 문구를 비교하므로 `LC_ALL=C`로 실행합니다. 전역 git 서명 설정이 있으면 `commit.gpgsign=false`도 필요합니다
+- `tests/sdd-helper-paths`는 영어 문구 `by its absolute path`가 명령 **뒤**에 오는지 검사합니다. 포크 번역은 "절대 경로로"를 명령 **앞**에 두므로 어순 때문에 실패하는 것이 정상입니다

@@ -1,14 +1,6 @@
 ## Subagent dispatch는 multi-agent 지원이 필요합니다
 
-Codex config (`~/.codex/config.toml`)에 추가하세요:
-
-```toml
-[features]
-multi_agent = true
-```
-
-이렇게 하면 `dispatching-parallel-agents`, `subagent-driven-development` 같은
-skill이 쓰는 multi-agent tool이 활성화됩니다. 어떤 tool을 쓸 수 있는지는 model
+어떤 tool을 쓸 수 있는지는 model
 preset이 선택하는 multi-agent 버전에 따라 다릅니다(현재 preset은 V2, 이전
 preset은 V1로 동작합니다). 어떤 표든 — 이 문서를 포함해 — 실제 tool 목록과
 다르면 실제 tool 목록을 믿으세요.
@@ -17,9 +9,8 @@ preset은 V1로 동작합니다). 어떤 표든 — 이 문서를 포함해 — 
   `spawn_agent {fork_turns: "none"}`을 쓰세요. 기본값 `"all"`은 당신의
   transcript 전체를 자식에게 복사합니다. Codex 0.145+에서는
   `~/.codex/agents/` 아래의 role 파일이 `agent_type`으로 격리된 fork에 붙습니다.
-  전체 히스토리 fork도 `model`과 `reasoning_effort` override를 받습니다(거기서
-  거부되는 것은 `agent_type`뿐입니다) — 격리된 fork가 SDD 기본값인 것은 context
-  위생 때문이지, override에 격리된 fork가 필요해서가 아닙니다.
+  전체 히스토리 fork(`fork_turns: "all"`)는 `model`, `reasoning_effort`,
+  `agent_type` override를 거부합니다 — `fork_turns: "none"`을 쓰세요.
 - **수정 라운드:** `followup_task`로 implementer를 재개하세요 — 메시지를
   전달하고, turn을 일으키며, harness가 evict한 자식을 투명하게 다시
   로드합니다. spawn된 agent에는 다시 메시지를 보낼 수 없다는 가정으로 새
@@ -83,7 +74,16 @@ BRANCH=$(git branch --show-current)
 - `GIT_DIR != GIT_COMMON` → 이미 linked worktree에 있음 (생성 건너뛰기)
 - `BRANCH`가 비어있음 → detached HEAD (sandbox에서 branch/push/PR 불가)
 
-각 skill이 이 신호를 어떻게 사용하는지는 `using-git-worktrees` Step 0과 `finishing-a-development-branch` Step 2을 참조하세요.
+각 skill이 이 신호를 어떻게 사용하는지는 `using-git-worktrees` Step 0과 `finishing-a-development-branch` Step 2를 참조하세요.
+
+Codex App에서 수동으로 `git worktree add`를 하면 App task는 부모 checkout에
+묶인 채로 남습니다: 명령은 다른 곳에 쓰는데 diff 화면, branch, PR 컨트롤은 계속
+부모를 보여 줍니다. native task/worktree tool은 deferred 상태일 수 있으니, Step
+1a가 해당하지 않는다고 판단하기 전에 tool 카탈로그를 검색하세요. 그래도
+`git worktree add`로 대체한다면 첫 쓰기 전에 your human partner에게 알리세요.
+Codex CLI의 `create_worktree`도 task를 옮기지 않습니다: 모든 작업을 그것이
+반환하는 `workspaceRoot`에서 실행하고, 원격 기본 branch가 아닌 base가 필요하면
+`ref`를 넘기세요.
 
 ## Codex App 마무리
 

@@ -13,7 +13,7 @@ skill은 행동 단위로 말합니다("subagent를 dispatch하세요", "todo를
 | 이름으로 파일 찾기 | `glob`과 함께 `search` |
 | URL 가져오기 | `web_fetch` |
 | 웹 검색 | `web_search` |
-| skill 호출 | `skills/<name>/SKILL.md`에 `read_file`, 또는 네이티브 skill tool |
+| skill 호출 | `skills/<name>/SKILL.md`에 `read_file`, 또는 `read_skill` |
 | subagent dispatch (`Subagent (general-purpose):` template) | prompt를 채운 뒤 `subagent_spawn` |
 | 작업 추적 ("todo 만들기", "완료 표시") | `write_todos` 또는 `bash`로 task 파일 관리 |
 | 사용자에게 질문하기 | `request_user_input` |
@@ -24,7 +24,7 @@ skill이 "instruction 파일"을 언급하면, Muse에서는 프로젝트 루트
 
 ## skill 호출
 
-Muse는 `muse skills`로 skill을 네이티브 지원합니다. Superpowers(suberpowers 포크) skill을 호출하려면 해당 `SKILL.md`를 읽고 지시를 따르세요. bootstrap(`using-suberpowers`)은 plugin hook을 통해 `SessionStart`에 자동으로 주입됩니다 — 이미 따르고 있으니 다시 로드하지 마세요.
+Muse는 `read_skill`로 skill을 로드합니다: skill 카탈로그에 나오는 skill의 id나 경로를 넘기세요(또는 그 `SKILL.md`를 직접 읽으세요). bootstrap(`using-suberpowers`)은 plugin hook을 통해 `SessionStart`에 자동으로 주입됩니다 — 이미 따르고 있으니 다시 로드하지 마세요.
 
 ## Subagent dispatch
 

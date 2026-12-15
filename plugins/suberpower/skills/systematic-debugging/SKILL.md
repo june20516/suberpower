@@ -88,11 +88,11 @@ Phase 1을 완료하지 않았다면, fix를 제안할 수 없습니다.
    ```bash
    # Layer 1: Workflow
    echo "=== Secrets available in workflow: ==="
-   echo "IDENTITY: ${IDENTITY:+SET}${IDENTITY:-UNSET}"
+   echo "IDENTITY: $([ -n "${IDENTITY:-}" ] && echo SET || echo UNSET)"
 
    # Layer 2: Build script
    echo "=== Env vars in build script: ==="
-   env | grep IDENTITY || echo "IDENTITY not in environment"
+   printenv IDENTITY >/dev/null 2>&1 && echo "IDENTITY in environment" || echo "IDENTITY not in environment"
 
    # Layer 3: Signing script
    echo "=== Keychain state: ==="
@@ -228,7 +228,7 @@ Phase 1을 완료하지 않았다면, fix를 제안할 수 없습니다.
 
 **이 모든 것이 의미하는 것: 멈추세요. Phase 1로 돌아가세요.**
 
-**3회 이상 fix가 실패했다면:** architecture에 의문을 가지세요 (Phase 4.5 참조)
+**3회 이상 fix가 실패했다면:** architecture에 의문을 가지세요 (Phase 4, step 5 참조)
 
 ## your human partner가 당신이 잘못하고 있다는 신호
 

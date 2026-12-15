@@ -83,6 +83,15 @@ bash scripts/start-server.sh --project-dir /path/to/project --open --foreground
 bash scripts/start-server.sh --project-dir /path/to/project --open --foreground
 ```
 
+**Cursor:**
+```bash
+# Cursor는 분리된(detached) 프로세스를 회수합니다. script가 Cursor를 자동 감지하여
+# foreground 모드로 전환합니다. 서버가 turn에 걸쳐 살아남도록 Shell tool call에
+# block_until_ms: 0을 설정하고, 다음 turn에서 <project>/.suberpowers/brainstorm/<session>/state/server-info를
+# 읽어(이미 출력되었다면 server-started JSON을 캡처해) url, screen_dir, state_dir을 얻으세요.
+bash scripts/start-server.sh --project-dir /path/to/project --open
+```
+
 **기타 환경:** 서버는 대화 turn에 걸쳐 백그라운드에서 계속 실행되어야 합니다. 환경이 분리된(detached) 프로세스를 회수한다면, `--foreground`를 사용하고 플랫폼의 백그라운드 실행 메커니즘으로 명령어를 실행하세요.
 
 URL이 브라우저에서 접근 불가능하다면(원격/컨테이너화된 설정에서 흔함), non-loopback 호스트에 바인딩하세요:
@@ -200,6 +209,8 @@ frame template은 콘텐츠를 위한 다음 CSS 클래스를 제공합니다:
 </div>
 ```
 
+`.card-image`는 자식 요소를 세로로 쌓으므로(`min-height: 140px`) 여러 부분으로 된 mockup(예: `.mock-nav` + `.mock-content`)이 가로로 잘리지 않으며, 직속 자식인 `img`와 `svg`는 가운데 정렬을 유지합니다.
+
 ### Mockup 컨테이너
 
 ```html
@@ -281,7 +292,8 @@ frame template은 콘텐츠를 위한 다음 CSS 클래스를 제공합니다:
 ## 정리하기
 
 ```bash
-bash scripts/stop-server.sh $SESSION_DIR
+# 세션 디렉터리(server-info에 있는 state_dir의 상위 디렉터리)를 전달하세요:
+bash scripts/stop-server.sh /path/to/project/.suberpowers/brainstorm/12345-1706000000
 ```
 
 세션이 `--project-dir`을 사용했다면 mockup 파일은 나중 참조를 위해 `.suberpowers/brainstorm/`에 영속됩니다. `/tmp` 세션만 중지 시 삭제됩니다.

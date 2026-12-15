@@ -53,13 +53,17 @@ function initializeWorkspace(projectDir: string, sessionId: string) {
 **목적:** 특정 맥락에서 위험한 작업 방지
 
 ```typescript
+import { tmpdir } from 'node:os';
+import { resolve, normalize, sep } from 'node:path';
+
 async function gitInit(directory: string) {
   // In tests, refuse git init outside temp directories
   if (process.env.NODE_ENV === 'test') {
     const normalized = normalize(resolve(directory));
     const tmpDir = normalize(resolve(tmpdir()));
+    const prefix = tmpDir.endsWith(sep) ? tmpDir : tmpDir + sep;
 
-    if (!normalized.startsWith(tmpDir)) {
+    if (normalized !== tmpDir && !normalized.startsWith(prefix)) {
       throw new Error(
         `Refusing git init outside temp dir during tests: ${directory}`
       );

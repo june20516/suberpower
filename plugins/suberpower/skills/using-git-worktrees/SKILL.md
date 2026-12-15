@@ -69,9 +69,9 @@ worktree를 전역 경로에 직접 생성합니다. 프로젝트 디렉터리�
 
 ```bash
 project=$(basename "$(git rev-parse --show-toplevel)")
-path="$HOME/.claude/suberpowers/worktrees/$project/$BRANCH_NAME"
-git worktree add "$path" -b "$BRANCH_NAME" "$BASE_REF"
-cd "$path"
+worktree_path="$HOME/.claude/suberpowers/worktrees/$project/$BRANCH_NAME"
+git worktree add "$worktree_path" -b "$BRANCH_NAME" "$BASE_REF"
+cd "$worktree_path"
 ```
 
 **Sandbox fallback:** `git worktree add`가 permission error(sandbox 거부)로 실패하면, sandbox가 worktree 생성을 차단했으며 대신 현재 디렉터리에서 작업한다고 사용자에게 알리세요. 그런 다음 현재 위치에서 setup과 baseline 테스트를 실행하세요.
@@ -89,7 +89,7 @@ if [ -f Cargo.toml ]; then cargo build; fi
 
 # Python
 if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-if [ -f pyproject.toml ]; then poetry install; fi
+if [ -f poetry.lock ] || grep -q '\[tool\.poetry\]' pyproject.toml 2>/dev/null; then poetry install; fi
 
 # Go
 if [ -f go.mod ]; then go mod download; fi
@@ -130,6 +130,7 @@ Base: <BASE_REF>
 | 생성 시 permission error | Sandbox fallback, 현재 위치에서 작업 |
 | baseline 중 테스트 실패 | 실패 보고 + 질문 |
 | package.json/Cargo.toml 없음 | 의존성 설치 건너뛰기 |
+| plan이 여러 repo에 걸침 | repo마다 같은 branch 이름으로 worktree 생성 |
 
 ## Common Mistakes
 

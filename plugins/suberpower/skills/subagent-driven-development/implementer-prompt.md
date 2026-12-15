@@ -13,7 +13,9 @@ Subagent (general-purpose):
     ## Task 설명
 
     먼저 task brief를 읽으세요: [BRIEF_FILE]
-    여기에 plan에 있는 task의 전체 원문이 들어 있습니다.
+    맨 앞은 plan header입니다. 그 안의 Global Constraints는 당신을 구속하고,
+    header의 나머지는 배경입니다. 당신의 task는 대시 줄 뒤의 Task 섹션이며,
+    plan에 있는 전체 원문이 들어 있습니다.
 
     ## Context
 
