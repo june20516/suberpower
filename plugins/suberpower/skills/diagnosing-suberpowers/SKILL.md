@@ -51,10 +51,10 @@ finding도 없습니다. 모든 숫자는 transcript나 당신이 실행한 명�
    열린 issue와 닫힌 issue를 upstream(`obra/superpowers`)에서 먼저, 그다음
    포크(`june20516/suberpower`)에서 검색하세요. 일치하는 것을 저장소별로 보여
    주세요. 기본 동작은 포크 쪽입니다: 일치하는 포크 issue가 있으면 가장 가까운
-   것에 report를 덧붙이자고 제안하고, 없으면 포크에 새로 만드세요.
-   `templates/issue.md`를 채워(양식 heading은 영문 그대로, 내용은 한국어 가능)
-   작업 공간에 쓰고, upstream에서만 일치했다면 그 issue 링크를 본문에 적은 뒤,
-   정확한 문구를 보여 주고 승인을 받은 후에만 issue를 만드세요. 포크 쪽 기록이
+   것에 comment를 달자고 제안하고, 없으면 `templates/issue.md`(포크 번역
+   양식)를 채우세요. upstream에서만 일치했다면 그 issue 링크를 본문에 적으세요.
+   어떤 초안이든 `references/redaction-policy.md`에 따라 scrub한 뒤에 작업 공간에
+   쓰고, 정확한 문구를 보여 주고, 승인을 받은 후에만 올리세요. 포크 쪽 기록이
    생긴 뒤에는 report가 인용한 증거가 포크 divergence 항목의 범위와 겹치는지
    사실만 밝히고, 같은 내용을 upstream에도 영어로 보고할지(일치한 upstream
    issue에 comment로, 또는 새 issue로) 선택 동작으로 제안하세요. upstream
@@ -110,7 +110,7 @@ finding도 없습니다. 모든 숫자는 transcript나 당신이 실행한 명�
 <!-- DIVERGENCE:D-008 start -->
 - **승인 관문.** your human partner가 scrub log와 파일 목록을 보기 전에는
   압축하지 마세요. 정확한 문구를 승인받기 전에는 어느 저장소에도 issue나
-  comment를 올리지 마세요. 포크 issue 승인은 upstream 보고 승인이 아닙니다.
+  comment를 올리지 마세요. 요약이 placeholder인 초안도 올리지 마세요. 포크 issue 승인은 upstream 보고 승인이 아닙니다.
   upstream에 올릴 영어 본문은 따로 승인받으세요.
 <!-- DIVERGENCE:D-008 end -->
 - **분석 전에 문제 파악.** your human partner가 답하기 전에는 2–7단계 중
