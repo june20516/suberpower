@@ -16,6 +16,8 @@ Upstream: [obra/superpowers](https://github.com/obra/superpowers)
 | 포크 최초 커밋 | 2026-06-10 (`74f1f9e`) |
 | 마지막 동기화 | 2026-12-16 (이전 baseline `8ca22db` v6.4.2, 2026-09-25) |
 
+**upstream tag는 로컬 전용입니다.** `upstream-<tag>` tag는 origin에 push하지 않습니다(upstream 히스토리를 포크 레포에 들이지 않기 위해). 기준 정보는 위 표의 SHA와 릴리스가 정본이며, 새로 clone한 곳에서는 아래 "릴리스 tag를 로컬 tag로 가져오기" 명령으로 baseline tag를 되살립니다. `sync-structure-check.sh`는 없으면 스스로 받아 옵니다.
+
 **주의:** upstream 저장소는 skill을 `skills/<name>/`에 두고, 이 포크는 `plugins/suberpower/skills/<name>/`에 둡니다. 경로 대응에 유의하세요.
 
 ---
@@ -56,7 +58,7 @@ git rev-parse "upstream-<tag>^{commit}"          # baseline 표에 적을 전체
 git diff <BASELINE_SHA> upstream-<tag> -- skills/  # 변경 산정
 
 # 번역 파일과 upstream 원문의 마크다운 구조(heading·코드펜스·목록 수) 비교
-# 스크립트 안의 UPSTREAM_REF를 이번 tag(upstream-<tag>)로 먼저 바꿉니다
+# 스크립트 안의 UPSTREAM_TAG를 이번 릴리스(<tag>)로 먼저 바꿉니다. tag가 로컬에 없으면 스크립트가 받아 옵니다
 ./scripts/sync-structure-check.sh plugins/suberpower/skills/<name>/SKILL.md skills/<name>/SKILL.md
 # exit 0 = heading·코드펜스 일치 (목록 차이는 경고), 1 = 불일치
 ```
