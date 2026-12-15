@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 포크 번역 파일과 upstream 원문의 마크다운 구조를 비교합니다.
-# upstream 원문은 `git show upstream-v6.4.2:<upstream-path>`로 읽습니다.
+# upstream 원문은 `git show upstream-v7.1.0:<upstream-path>`로 읽습니다.
 #
 # 사용법:
 #   ./scripts/sync-structure-check.sh <fork-file> <upstream-path>

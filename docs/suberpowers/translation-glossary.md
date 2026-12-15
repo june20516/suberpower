@@ -141,6 +141,7 @@
 | proprietary term | `비공개 용어` | `독점 용어` 금지 (monopoly로 읽힘). placeholder `<PROPRIETARY-n>`은 영문 유지 |
 | archive (zip/tar) | `압축` / `압축 파일` | archive 전용. condensed(줄여 옮긴 transcript)는 `축약한` / `줄여 옮긴` |
 | historical anchor | `과거 기준 위치` | source of truth의 `기준점`과 구분 |
+| builder (설계를 받아 만드는 사람) | `builder` | 영문 유지. builder check → `builder 점검`. brainstorming 표기가 정본 |
 
 ---
 
