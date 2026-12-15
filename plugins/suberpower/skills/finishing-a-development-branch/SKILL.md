@@ -11,6 +11,19 @@ description: 구현이 완료되고 모든 테스트가 통과되어 작업을 �
 
 **시작 시 안내:** "finishing-a-development-branch skill을 사용하여 이 작업을 완료합니다."
 
+## 한 번도 commit되지 않은 파일은 당신이 지울 것이 아닙니다
+
+worktree에서 한 번도 commit되지 않은 파일(`git status --porcelain`이 나열하는
+모든 것)은 다른 어디에도 없습니다. 어떤 branch에도, git 기록에도 없고, 복구할 수도
+없습니다. 어떤 경로로든 스스로 지우지 마세요: `rm`, `git clean`, `git stash`,
+`git checkout`/`git restore`, `git worktree remove --force` 모두 안 됩니다.
+"정리해 줘", "worktree 지워 줘", "branch 삭제해 줘"는 이 파일들까지 포함하지
+않습니다. 이 파일들에 대한 your human partner의 답만이 그렇게 할 수 있습니다.
+
+물었는데 답이 없으면(질문이 건너뛰어졌거나, 비대화형 세션이거나, 응답이 없으면)
+답은 **유지**입니다. 파일과 그 worktree를 그대로 두고, 나머지 작업을 마친 뒤, 파일
+목록과 질문으로 턴을 끝내세요.
+
 ## Step 1: 테스트 확인
 
 프로젝트의 전체 테스트 스위트를 실행합니다 (`npm test` / `cargo test` / `pytest` / `go test ./...`).
@@ -34,6 +47,28 @@ GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
 # 정리(Step 6)가 이 값을 사용합니다
 WORKTREE_PATH=$(git rev-parse --show-toplevel)
 ```
+
+`GIT_DIR != GIT_COMMON`이면 이 worktree에만 있는 파일을 나열합니다:
+
+```bash
+git status --porcelain -uall
+```
+
+무엇이든 출력되면, your human partner가 그 파일들을 어떻게 할지 정하기 전까지
+worktree를 정리할 수 없습니다(Step 6 참조). 테스트와 선택한 통합은 그대로 진행해도
+됩니다.
+
+suberpowers 자체의 plan workspace와 저장된 brainstorm 세션은 스스로를 ignore하므로
+`git status`에 나오지 않고, Step 6의 `git worktree remove`는 거부 없이 이들을
+삭제합니다. worktree 최상위에서 남아 있는 디렉터리도 확인하세요:
+
+```bash
+find .suberpowers/sdd .suberpowers/brainstorm -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true
+```
+
+출력된 디렉터리(끝나지 않았거나 다른 plan의 workspace, 또는 `--project-dir`로 저장된
+brainstorm 세션)는 위 `git status` 목록과 똑같이 취급하며, your human partner가
+정할 때까지 정리를 멈춥니다(Step 6 참조).
 
 이를 통해 어떤 메뉴를 보여주고 정리를 어떻게 수행할지 결정합니다:
 
@@ -122,6 +157,10 @@ git push -u origin <feature-branch>
 출력하는 생성 URL을 사용합니다. repo에 PR 템플릿과 관례가 있으면 따르고, URL을
 your human partner에게 보고하세요.
 
+plan 실행자의 마지막 메시지에 연기된 minor나 보류한 지적 사항이 있었다면, 그 줄들을
+PR 설명의 "Deferred items" 아래에 옮겨 적으세요. your human partner가 review하는 곳이
+그곳이고, 세션이 끝나도 남습니다.
+
 worktree를 유지하세요 — your human partner는 그곳에서 PR 피드백을 반영합니다.
 
 ### Option 3: 그대로 유지
@@ -171,34 +210,44 @@ Superpowers(suberpowers 포크)가 이 worktree를 생성했으므로 정리는 
 `~/.claude/suberpowers/worktrees/<project>/<branch>`에 생성합니다. 이 경로를
 놓치면 이 포크가 만든 worktree가 정리되지 않고 남습니다.
 
+아래 블록은 Step 2의 두 확인을 `"$WORKTREE_PATH"`에 대해 다시 실행해
+(`git -C "$WORKTREE_PATH" status --porcelain -uall`과
+`find "$WORKTREE_PATH/.suberpowers/sdd" "$WORKTREE_PATH/.suberpowers/brainstorm" -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true`)
+둘 다 아무것도 출력하지 않을 때만 실행하세요(`git worktree remove`는 `.suberpowers/`를
+거부 없이 삭제합니다):
+
 ```bash
 git worktree remove "$WORKTREE_PATH"
 git worktree prune  # 자가 치유: 오래된 등록 정보 정리
 ```
 <!-- DIVERGENCE:D-002 end -->
 
-**제거가 거부되면** (`contains modified or untracked files`): 그 worktree에는
-다른 어디에도 없는 파일이 있습니다 — commit되지 않은 plan, 메모, 임시 작업물.
-스스로 판단해 `--force`를 절대 쓰지 마세요. 무엇이 걸려 있는지
-your human partner에게 보여주고 질문하세요:
-
-```bash
-git -C "$WORKTREE_PATH" status --porcelain -uall
-```
+**제거가 거부되거나** (`contains modified or untracked files`) Step 2에서 파일이
+나열됐다면: 그 worktree에는 다른 어디에도 없는 파일이 있습니다 — commit되지 않은
+plan, 메모, 임시 작업물. 여기서 정리를 멈추세요. worktree와 그 파일, branch를 있는
+그대로 두고 질문하세요:
 
 ```
-worktree 제거가 거부되었습니다 — 다음 파일은 한 번도 commit되지 않았습니다:
+merge와 테스트를 마쳤습니다. worktree를 제거하기 전에 멈췄습니다. <path>의 다음
+파일은 한 번도 commit되지 않아 다른 어디에도 없습니다(git 기록에도 없음):
 
 <file list>
 
-1. 이 파일들을 정리 전에 <branch>에 commit
-2. 이 파일들을 <main repo root>로 옮기기
-3. 이 파일들을 삭제 (복구 불가)
+a. <branch>에 commit한 뒤 worktree 제거
+b. <main repo root>로 옮긴 뒤 worktree 제거
+c. 영구 삭제
+d. worktree를 그대로 둠
 
 어떻게 하시겠습니까?
 ```
 
-선택을 수행한 뒤 worktree를 제거합니다.
+고른 선택만 수행하세요. 답이 없으면 (d), worktree를 그대로 둡니다. (c) 삭제를 절대
+대신 고르지 말고, 삭제한 파일을 복구할 수 있다고 절대 말하지 마세요.
+
+`.suberpowers/` 아래 디렉터리는 로컬 임시 작업물과 mockup이지 branch commit이
+아닙니다 — `<main repo root>`로 옮기거나, 삭제하거나, worktree를 그대로 두세요.
+commit하거나 강제로 추가(`git add -f`)하지 마세요. Step 2의 두 확인이 모두 아무것도
+출력하지 않게 되면 worktree를 제거합니다.
 
 **그 외의 경우:** 호스트 환경이 이 workspace를 소유합니다 — 그대로 두세요.
 플랫폼이 workspace 종료 도구를 제공하면 사용하세요.
@@ -223,6 +272,11 @@ worktree 제거가 거부되었습니다 — 다음 파일은 한 번도 commit�
 | "PR이 올라갔으니 이제 worktree는 잡동사니다" | PR 피드백은 그 worktree에서 고칩니다. 작업이 반영될 때까지 남겨 둡니다. |
 | "이 다른 worktree는 오래된 것 같으니 같이 정리하자" | Step 6은 이번 작업의 `WORKTREE_PATH` 하나만 정리합니다. 그것도 `~/.claude/suberpowers/worktrees/`, `.worktrees/`, `worktrees/` 하위일 때만입니다. 다른 worktree는 경로와 무관하게 건드리지 마세요. |
 | "제거가 거부됐다 — `--force`는 정리를 마무리할 뿐이다" | 거부는 그 worktree에만 있는 파일이 있다는 뜻입니다. `--force`는 그 파일을 영구히 파괴합니다. your human partner에게 보여주고 질문하세요. |
+| "추적되지 않은 파일을 먼저 지우면 `--force` 없이 제거된다" | `--force`와 똑같은 손실입니다. 여기서는 `rm`, `git clean`, `git stash` 모두 삭제입니다. 목록을 보여주고 질문하세요. |
+| "정리해 달라고 했으니 이 파일들도 포함된다" | 요청은 worktree 정리였습니다. your human partner는 이 파일들을 본 적이 없습니다. 파일에 대해 물으세요. |
+| "물었는데 질문이 건너뛰어졌으니 내 판단대로 하자" | 건너뛴 질문은 승낙이 아닙니다. 파일을 유지하고 worktree를 그대로 둔 채, 마지막 메시지에서 물으세요. |
+| "그냥 임시 메모일 뿐이다" | 그 가치는 당신이 알 수 없습니다. your human partner만 압니다. |
+| "git 기록에서 복원할 수 있다" | 한 번도 commit되지 않은 파일은 git 기록에 없습니다. 지우면 사라집니다. |
 | "merge된 결과의 실패는 아마 flaky일 것이다" | merge된 결과가 실패하면 모든 것이 멈춥니다. 조사하는 동안 branch와 worktree는 그대로 둡니다. |
 | "베이스 branch는 당연히 main이다" | 분기 지점을 확인하거나 질문하세요. 잘못된 베이스로 merge하면 되돌리는 비용이 큽니다. |
 | "push가 거부됐다 — force-push하면 해결된다" | push 거부는 remote가 바뀌었다는 뜻입니다. 조사하세요. force-push는 your human partner가 명시적으로 요청할 때에만 합니다. |

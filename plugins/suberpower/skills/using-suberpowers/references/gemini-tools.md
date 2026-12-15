@@ -17,7 +17,7 @@ skill은 행동 단위로 말합니다("subagent를 dispatch하세요", "todo를
 | skill 호출 | `activate_skill` |
 | subagent dispatch (`Subagent (general-purpose):` template) | `agent_name: "generalist"`로 `invoke_agent` (`@generalist` 채팅 구문으로도 호출 가능 — [Subagent 지원](#subagent-지원) 참조) |
 | 여러 병렬 dispatch | 같은 응답에서 여러 `invoke_agent` 호출 |
-| 작업 추적 ("todo 만들기", "완료 표시") | `write_todos` (상태: pending, in_progress, completed, cancelled, blocked) |
+| 작업 추적 ("todo 만들기", "완료 표시") | 노출되어 있으면 `write_todos` (상태: pending, in_progress, completed, cancelled, blocked) |
 
 ## instruction 파일
 
@@ -53,7 +53,6 @@ Gemini CLI는 병렬 subagent dispatch를 지원합니다. 독립적인 subagent
 
 | Tool | 용도 |
 |------|---------|
-| `save_memory` (legacy) | `experimental.memoryV2 = false`일 때 세션 간에 사실을 영속화 |
 | `get_internal_docs` | Gemini CLI 번들 문서 조회 |
 | `ask_user` | 사용자에게 구조화된 질문 제시 (텍스트 / 단일 선택 / 다중 선택) |
 | `enter_plan_mode` / `exit_plan_mode` | 읽기 전용 plan mode로 들어가고 나오기 |

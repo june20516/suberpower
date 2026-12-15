@@ -15,7 +15,7 @@
 
 set -uo pipefail
 
-UPSTREAM_REF="upstream-v6.4.2"
+UPSTREAM_REF="upstream-v7.1.0"
 
 if [ $# -ne 2 ]; then
   printf '사용법: %s <fork-file> <upstream-path>\n' "$0" >&2

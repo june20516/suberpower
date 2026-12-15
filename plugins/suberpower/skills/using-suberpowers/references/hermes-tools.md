@@ -14,9 +14,9 @@ skill은 행동 단위로 말합니다("subagent를 dispatch하세요", "todo를
 | 이름으로 파일 찾기 | `find`와 함께 `terminal` |
 | URL 가져오기 / 웹페이지 읽기 | `web_extract(urls=[...])` |
 | 웹 검색 | `web_search(query=...)` |
-| subagent dispatch | `delegate_task(goal=..., context=..., toolsets=[...], role="leaf")` |
+| subagent dispatch | `delegate_task(goal=..., context=..., role="leaf")` |
 | 작업 추적 | `todo` tool |
-| skill 호출 | `skill_view("skill-name")` |
+| skill 호출 | `skill_view("suberpower:skill-name")` |
 
 ## instruction 파일
 
@@ -28,8 +28,8 @@ Hermes Agent에는 `skill_view`와 `skills_list` tool이 든 `skills` toolset이
 Superpowers(suberpowers 포크) skill을 호출하려면 다음을 사용하세요:
 
 ```
-skill_view("brainstorming")
-skill_view("test-driven-development")
+skill_view("suberpower:brainstorming")
+skill_view("suberpower:test-driven-development")
 ```
 
 `skill_view`가 suberpowers skill을 찾지 못하면(plugin이 완전히 등록하기 전에는
@@ -46,7 +46,7 @@ read_file(path="~/.hermes/plugins/suberpower/skills/<skill-name>/SKILL.md")
 병렬 또는 순차 작업 흐름에 격리된 subagent를 spawn하려면 `delegate_task`를 사용하세요:
 
 ```
-delegate_task(goal="...", context="...", toolsets=[...], role="leaf")
+delegate_task(goal="...", context="...", role="leaf")
 ```
 
 `delegate_task`를 쓸 수 없으면 tool 호출을 지어내지 말고 inline으로 작업하세요.

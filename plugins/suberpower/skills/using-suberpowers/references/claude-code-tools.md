@@ -19,8 +19,9 @@ your human partner가 요청하면 — 또는 세션 모델이 조율에 쓰기�
 지시를 주세요. orchestrator는 SDD skill의 '모델 선택'에 따라 자신의 implementer와
 reviewer를 dispatch합니다. 작업 공간과 ledger는 디스크에 있으므로, 단계가 하나 더
 생겨도 잃는 것이 없습니다. orchestrator의 최종 메시지에는 "Rulings I made(내가
-내린 결정)" 목록이 원문 그대로 담겨야 합니다 — 결정은 그 목록을 통해 your human
-partner에게 닿으므로, 요약하지 말고 그대로 전달하세요.
+내린 결정)"와 "Deferred minors(연기된 minor)" 목록이 원문 그대로 담겨야 합니다 —
+결정은 그 목록들을 통해 your human partner에게 닿으므로, 요약하지 말고 그대로
+전달하세요.
 
 plan 전체를 실행할 때만 이렇게 하세요. 한 task의 dispatch만 중첩하면 얻는 것 없이
 자리만 하나 늘어납니다.
