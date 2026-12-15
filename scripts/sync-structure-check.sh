@@ -15,7 +15,20 @@
 
 set -uo pipefail
 
-UPSTREAM_REF="upstream-v7.1.0"
+# 기준 upstream 릴리스. 동기화할 때 이 값만 바꿉니다.
+UPSTREAM_TAG="v7.1.0"
+UPSTREAM_REF="upstream-${UPSTREAM_TAG}"
+
+# upstream tag는 origin에 올리지 않고 로컬에만 둡니다(upstream 히스토리를 포크에
+# 들이지 않기 위해). 새로 clone해 tag가 없으면 그 릴리스 tag 하나만 받아 옵니다.
+if ! git rev-parse -q --verify "refs/tags/${UPSTREAM_REF}" >/dev/null; then
+  printf 'upstream tag %s가 없어 받아 옵니다...\n' "$UPSTREAM_REF" >&2
+  git fetch -q --no-tags https://github.com/obra/superpowers.git \
+    "refs/tags/${UPSTREAM_TAG}:refs/tags/${UPSTREAM_REF}" || {
+    printf 'upstream tag를 받아 오지 못했습니다: %s\n' "$UPSTREAM_TAG" >&2
+    exit 2
+  }
+fi
 
 if [ $# -ne 2 ]; then
   printf '사용법: %s <fork-file> <upstream-path>\n' "$0" >&2
